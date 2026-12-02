@@ -9,6 +9,10 @@ import '../features/categories/categories_screen.dart';
 import '../features/categories/rules_screen.dart';
 import '../features/categories/sort_screen.dart';
 import '../features/entry/add_entry_screen.dart';
+import '../features/goals/goal_detail_screen.dart';
+import '../features/goals/goal_editor_screen.dart';
+import '../features/goals/goal_numbers_screen.dart';
+import '../features/goals/goals_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/import/import_screen.dart';
 import '../features/lock/lock_controller.dart';
@@ -77,10 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/categories',
-                builder: (_, _) => const CategoriesScreen(),
-              ),
+              GoRoute(path: '/goals', builder: (_, _) => const GoalsScreen()),
             ],
           ),
         ],
@@ -102,6 +103,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           key: ValueKey(state.uri.query),
           initial: TransactionsScreen.filterFrom(state.uri.queryParameters),
         ),
+      ),
+      GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
+      GoRoute(path: '/goals/new', builder: (_, _) => const GoalEditorScreen()),
+      GoRoute(
+        path: '/goals/numbers',
+        builder: (_, _) => const GoalNumbersScreen(),
+      ),
+      GoRoute(
+        path: '/goals/:id',
+        builder: (_, state) => GoalDetailScreen(
+          id: state.pathParameters['id']!,
+          openWhatIf: state.uri.queryParameters['whatif'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/goals/:id/edit',
+        builder: (_, state) => GoalEditorScreen(id: state.pathParameters['id']),
       ),
       GoRoute(path: '/sort', builder: (_, _) => const SortScreen()),
       GoRoute(path: '/rules', builder: (_, _) => const RulesScreen()),

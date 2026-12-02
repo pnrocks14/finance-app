@@ -524,3 +524,71 @@ class _CurvePainter extends CustomPainter {
       old.previous != previous ||
       old.line != line;
 }
+
+/// Money set aside over time: the actual running total as a line, with the
+/// plan as a faint dashed line. Both lists have one value per point, oldest
+/// first; [labels] name the first and last point.
+class GoalTrack extends StatelessWidget {
+  const GoalTrack({
+    super.key,
+    required this.planned,
+    required this.actual,
+    required this.semanticLabel,
+    this.startLabel = '',
+    this.endLabel = '',
+    this.height = 140,
+  });
+
+  final List<Paise> planned;
+  final List<Paise> actual;
+  final String semanticLabel;
+  final String startLabel;
+  final String endLabel;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final theme = Theme.of(context).textTheme;
+    final top = [
+      ...planned,
+      ...actual,
+    ].fold<int>(0, (m, p) => math.max(m, p.value));
+    return Semantics(
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: Motion.chart,
+            curve: Motion.curve,
+            builder: (context, t, _) => CustomPaint(
+              size: Size(double.infinity, height),
+              painter: _CurvePainter(
+                current: actual,
+                previous: planned,
+                top: top,
+                t: t,
+                line: c.primary,
+                faint: c.textSecondary.withValues(alpha: 0.45),
+                grid: c.surfaceSoft,
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.xs),
+          Row(
+            children: [
+              Text(startLabel, style: theme.bodySmall),
+              const Spacer(),
+              Text('- - plan   —— set aside', style: theme.bodySmall),
+              const Spacer(),
+              Text(endLabel, style: theme.bodySmall),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
