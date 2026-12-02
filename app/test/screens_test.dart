@@ -141,6 +141,10 @@ void main() {
     tester,
   ) async {
     await _open(tester);
+    // The inbox card (an old statement, a gap) sits above it.
+    expect(find.textContaining('to check in your records'), findsOneWidget);
+    await tester.ensureVisible(find.text('Sort them'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sort them'));
     await tester.pumpAndSettle();
     expect(find.text('2 to go'), findsOneWidget);

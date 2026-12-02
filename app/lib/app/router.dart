@@ -15,6 +15,7 @@ import '../features/goals/goal_numbers_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/import/import_screen.dart';
+import '../features/inbox/inbox_screen.dart';
 import '../features/lock/lock_controller.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -97,6 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/import', builder: (_, _) => const ImportScreen()),
+      GoRoute(path: '/inbox', builder: (_, _) => const InboxScreen()),
       GoRoute(
         path: '/transactions',
         builder: (_, state) => TransactionsScreen(

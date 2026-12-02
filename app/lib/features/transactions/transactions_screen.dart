@@ -10,6 +10,7 @@ import '../../common/format.dart';
 import '../../common/widgets.dart';
 import '../categories/category_picker.dart';
 import '../categories/category_visuals.dart';
+import '../inbox/inbox_screen.dart';
 
 /// Every transaction, newest first, grouped by day, with filters for the
 /// month, account, category, money in or out, and a search. Tap one to see
@@ -261,6 +262,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             icon: const Icon(Icons.rule_rounded),
             onPressed: () => context.push('/rules'),
           ),
+          const InboxButton(),
           IconButton(
             tooltip: 'Import a statement',
             icon: const Icon(Icons.upload_file_rounded),

@@ -10,6 +10,8 @@ import '../../app/providers.dart';
 import '../../common/format.dart';
 import '../accounts/account_visuals.dart';
 import '../categories/category_visuals.dart';
+import '../inbox/inbox_providers.dart';
+import '../inbox/inbox_screen.dart';
 import '../lock/lock_controller.dart';
 import '../transactions/transactions_screen.dart';
 
@@ -28,6 +30,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Overview'),
         actions: [
+          const InboxButton(),
           IconButton(
             tooltip: 'Import a statement',
             icon: const Icon(Icons.upload_file_rounded),
@@ -177,6 +180,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
 
     final summary = ref.watch(periodSummaryProvider(period)).value;
     final previous = ref.watch(periodSummaryProvider(period.previous)).value;
+    final inboxCount = ref.watch(inboxCountProvider);
     final needs =
         ref
             .watch(
@@ -272,6 +276,31 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           if (_kind == PeriodKind.month) ...[
             const SizedBox(height: Space.m),
             _LeftToSpend(summary: summary),
+          ],
+          if (inboxCount > 0) ...[
+            const SizedBox(height: Space.m),
+            AppCard(
+              soft: true,
+              onTap: () => context.push('/inbox'),
+              child: Row(
+                children: [
+                  Icon(Icons.inbox_outlined, color: c.caution),
+                  const SizedBox(width: Space.m),
+                  Expanded(
+                    child: Text(
+                      inboxCount == 1
+                          ? '1 thing to check in your records'
+                          : '$inboxCount things to check in your records',
+                      style: theme.bodyLarge,
+                    ),
+                  ),
+                  Text(
+                    'Open inbox',
+                    style: theme.labelLarge?.copyWith(color: c.primary),
+                  ),
+                ],
+              ),
+            ),
           ],
           if (needs > 0) ...[
             const SizedBox(height: Space.m),

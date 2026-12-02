@@ -363,6 +363,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             outcome: _outcome!,
             rowLabel: _pdf != null ? 'Entry' : 'Line',
             onDone: () => context.go('/records'),
+            onReview: () => context.pushReplacement('/inbox'),
             onImportAnother: _startOver,
           ),
         },
