@@ -106,7 +106,7 @@ class TransactionsRepository {
   /// Newest first, optionally limited to one IST calendar month.
   Stream<List<Transaction>> watch({LocalDate? month, int limit = 500}) {
     final q = _db.select(_db.transactions)
-      ..where((t) => t.deletedAt.isNull())
+      ..where((t) => t.counts)
       ..orderBy([
         (t) => OrderingTerm.desc(t.localDate),
         (t) => OrderingTerm.desc(t.createdAt),
@@ -126,7 +126,7 @@ class TransactionsRepository {
     int limit = 1000,
   }) {
     final q = _db.select(_db.transactions)
-      ..where((t) => t.deletedAt.isNull())
+      ..where((t) => t.counts)
       ..orderBy(switch (filter.sort) {
         TransactionSort.newest => [
           (t) => OrderingTerm.desc(t.localDate),
@@ -199,7 +199,7 @@ class TransactionsRepository {
     final month = _db.transactions.localDate.substr(1, 7);
     return (_db.selectOnly(_db.transactions, distinct: true)
           ..addColumns([month])
-          ..where(_db.transactions.deletedAt.isNull())
+          ..where(_db.transactions.counts)
           ..orderBy([OrderingTerm.desc(month)]))
         .map((r) {
           final parts = r.read(month)!.split('-');
@@ -212,7 +212,7 @@ class TransactionsRepository {
     final count = _db.transactions.id.count();
     return (_db.selectOnly(_db.transactions)
           ..addColumns([count])
-          ..where(_db.transactions.deletedAt.isNull()))
+          ..where(_db.transactions.counts))
         .map((r) => r.read(count) ?? 0)
         .watchSingle();
   }

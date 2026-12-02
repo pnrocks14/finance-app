@@ -29,7 +29,7 @@ Future<int> markTransfers(
       await (db.select(db.transactions)..where(
             (t) =>
                 t.localDate.isBetweenValues(from.toIso(), to.toIso()) &
-                t.deletedAt.isNull() &
+                t.counts &
                 t.flowReason.isIn([
                   FlowReason.user.wire,
                   FlowReason.selfTransfer.wire,
@@ -98,7 +98,8 @@ Future<Transaction?> findByUpiRef(
                 t.upiRef.equals(upiRef) &
                 t.direction.equals(direction.wire) &
                 t.amountPaise.equals(amount.value) &
-                t.deletedAt.isNull(),
+                t.deletedAt.isNull() &
+                t.reviewState.equals(ReviewState.rejected.wire).not(),
           ))
           .get();
   for (final t in candidates) {

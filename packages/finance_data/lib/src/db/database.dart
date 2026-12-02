@@ -15,6 +15,7 @@ part 'database.g.dart';
     SourceRecords,
     Transactions,
     TransactionSources,
+    RecordEvents,
     ReconciliationReviews,
     Categories,
     CategoryRules,
@@ -39,13 +40,14 @@ class FinanceDatabase extends _$FinanceDatabase {
   /// `dart run drift_dev make-migrations` (from packages/finance_data) to
   /// snapshot the schema and generate a migration test.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _createAuditLogGuards();
+      await _createRecordEventGuards();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -66,12 +68,33 @@ class FinanceDatabase extends _$FinanceDatabase {
         await m.create(goalPlans);
         await m.create(goalAdviceStates);
       }
+      if (from < 5 && to >= 5) {
+        await m.addColumn(importBatches, importBatches.balanceCheck);
+        await m.addColumn(transactions, transactions.reviewState);
+        await m.addColumn(transactions, transactions.reviewFlags);
+        await m.addColumn(transactions, transactions.possibleDuplicateOf);
+        await m.create(transactionsReviewState);
+        await m.create(recordEvents);
+        await _createRecordEventGuards();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await seedCategoryRows(this, DateTime.now().toUtc());
     },
   );
+
+  /// Record history is append-only too.
+  Future<void> _createRecordEventGuards() async {
+    await customStatement('''
+      CREATE TRIGGER record_events_no_update BEFORE UPDATE ON record_events
+      BEGIN SELECT RAISE(ABORT, 'record_events is append-only'); END;
+    ''');
+    await customStatement('''
+      CREATE TRIGGER record_events_no_delete BEFORE DELETE ON record_events
+      BEGIN SELECT RAISE(ABORT, 'record_events is append-only'); END;
+    ''');
+  }
 
   /// The audit log is append-only: these triggers make any UPDATE or DELETE
   /// on it fail, whatever code path tries it.
@@ -85,4 +108,11 @@ class FinanceDatabase extends _$FinanceDatabase {
       BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
     ''');
   }
+}
+
+extension LiveTransactions on $TransactionsTable {
+  /// Transactions that count in totals, balances, budgets and goals: not
+  /// deleted, and confirmed rather than waiting in the inbox or skipped.
+  Expression<bool> get counts =>
+      deletedAt.isNull() & reviewState.equals(ReviewState.confirmed.wire);
 }

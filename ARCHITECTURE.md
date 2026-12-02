@@ -162,7 +162,7 @@ and ignores promotional (`-P`) senders, OTPs, requests, reminders, offers,
 declines, mandates and failed payments (unless refunded). Bold or italic
 Unicode letters some banks use are read as plain text.
 
-### Reconcile with SMS (phase 5)
+### Reconcile with SMS (phase 5; pasting one is built, see Record inbox)
 
 ```
 SMS inbox ─▶ per-sender templates ─▶ source_records (deduped by hash)
@@ -322,6 +322,33 @@ nothing moves), and `goals.saved_paise` is its sum, kept in step by
 `GoalsRepository`; `goal_plans` keeps every plan version with its reason,
 calculation version and the figures it assumed; `goal_advice_states` holds
 dismissals; `user_profiles` gains the reserve and other commitments.
+
+### Record inbox (phase 6b, built)
+
+ADR 0012. Pure checks in `finance_core/lib/src/records`; storage and
+actions in `RecordsRepository`.
+
+```
+statement rows ─▶ checkStatement ─▶ import_batches.balance_check (figures)
+       │
+       └─▶ new transaction ─▶ flagForReview: possible duplicate? balance break?
+                 │ no flags            │ flags
+                 ▼                     ▼
+             confirmed            pending ─▶ Inbox: Add / Skip / Same one / Keep both
+                                                 │
+                                    record_events (append-only history)
+```
+
+- Only `LiveTransactions.counts` rows (confirmed, not deleted) are summed,
+  paired as transfers or offered to goals. Confirming, skipping or putting
+  back re-runs transfer pairing and categories around those dates.
+- `checkRecords` turns import coverage, counted transactions and
+  mismatched statements into questions (gap, stale account, balance off,
+  regular income or payment not seen). Each has a `records.` key that
+  "It's fine" dismisses.
+- A pasted SMS is parsed by `parseTransactionSms`, joined to the
+  transaction with its UPI reference or added as a new confirmed one, and
+  kept as an `sms` source record deduped by `smsHash`.
 
 ## App lock
 

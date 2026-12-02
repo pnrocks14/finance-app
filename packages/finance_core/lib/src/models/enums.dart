@@ -146,7 +146,10 @@ enum ImportKind implements WireEnum {
 enum ImportStatus implements WireEnum {
   running('running'),
   completed('completed'),
-  failed('failed');
+  failed('failed'),
+
+  /// You undid the import from the inbox: its new rows were skipped.
+  undone('undone');
 
   const ImportStatus(this.wire);
   @override
@@ -403,6 +406,55 @@ enum AdviceState implements WireEnum {
   snoozed('snoozed');
 
   const AdviceState(this.wire);
+  @override
+  final String wire;
+}
+
+/// Where an imported transaction is in review. Only confirmed ones count in
+/// totals, balances, budgets and goals.
+enum ReviewState implements WireEnum {
+  /// Imported, waiting for you in the inbox.
+  pending('pending'),
+  confirmed('confirmed'),
+
+  /// You chose not to add it. Kept so it can be restored.
+  rejected('rejected');
+
+  const ReviewState(this.wire);
+  @override
+  final String wire;
+}
+
+/// Something you did to a record in the inbox, for its history.
+enum RecordAction implements WireEnum {
+  confirmed('confirmed'),
+  rejected('rejected'),
+  restored('restored'),
+  edited('edited'),
+
+  /// A possible duplicate you said was the same as an existing record: its
+  /// evidence moved to that record and it was removed.
+  merged('merged'),
+
+  /// A possible duplicate you said was a separate transaction.
+  keptSeparate('kept_separate');
+
+  const RecordAction(this.wire);
+  @override
+  final String wire;
+}
+
+/// Why an imported transaction is waiting in the inbox instead of counting
+/// straight away.
+enum ReviewFlag implements WireEnum {
+  /// An existing transaction has the same account, direction and amount
+  /// within a couple of days.
+  possibleDuplicate('possible_duplicate'),
+
+  /// It sits where the statement's running balance stops adding up.
+  balanceBreak('balance_break');
+
+  const ReviewFlag(this.wire);
   @override
   final String wire;
 }

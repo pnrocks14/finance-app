@@ -94,6 +94,12 @@ class ImportBatches extends Table with RowMeta {
   /// Rows that could not be parsed: row number, reason, redacted excerpt.
   TextColumn get errors =>
       text().map(const JsonListConverter()).withDefault(const Constant('[]'))();
+
+  /// Whether the statement's money adds up (`StatementCheck.toJson`):
+  /// opening, closing, money in and out, the difference and any breaks.
+  /// Figures only. Added in schema 5.
+  TextColumn get balanceCheck =>
+      text().map(const JsonMapConverter()).nullable()();
 }
 
 /// Immutable evidence: one SMS or one statement row, as received and parsed.
@@ -128,6 +134,7 @@ class SourceRecords extends Table with RowMeta {
   name: 'transactions_account_date',
   columns: {#accountId, #localDate},
 )
+@TableIndex(name: 'transactions_review_state', columns: {#reviewState})
 class Transactions extends Table with RowMeta {
   TextColumn get accountId => text().nullable().references(Accounts, #id)();
   TextColumn get direction =>
@@ -176,6 +183,32 @@ class Transactions extends Table with RowMeta {
       text().map(const WireEnumConverter(ReconciliationStatus.values))();
   TextColumn get notes => text().nullable()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  /// Only confirmed transactions count anywhere. Imports leave doubtful
+  /// rows pending in the inbox. Added in schema 5.
+  TextColumn get reviewState => text()
+      .map(const WireEnumConverter(ReviewState.values))
+      .withDefault(const Constant('confirmed'))();
+
+  /// Why it is pending: `ReviewFlag` wire names. Added in schema 5.
+  TextColumn get reviewFlags =>
+      text().map(const JsonListConverter()).withDefault(const Constant('[]'))();
+
+  /// The existing transaction this one may repeat. Added in schema 5.
+  TextColumn get possibleDuplicateOf => text().nullable()();
+}
+
+/// Append-only history of what you did to records in the inbox. Database
+/// triggers reject UPDATE and DELETE. Ids and figures only, never the
+/// transaction's text.
+class RecordEvents extends Table with RowMeta {
+  TextColumn get action =>
+      text().map(const WireEnumConverter(RecordAction.values))();
+  TextColumn get transactionId => text().nullable()();
+  TextColumn get batchId => text().nullable()();
+
+  /// E.g. `{"into": "<id>"}` for a merge.
+  TextColumn get detail => text().map(const JsonMapConverter()).nullable()();
 }
 
 /// Links a transaction to the evidence it was built from.

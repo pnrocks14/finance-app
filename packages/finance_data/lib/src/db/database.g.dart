@@ -1568,6 +1568,18 @@ class $ImportBatchesTable extends ImportBatches
         defaultValue: const Constant('[]'),
       ).withConverter<List<Object?>>($ImportBatchesTable.$convertererrors);
   @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>?, String>
+  balanceCheck =
+      GeneratedColumn<String>(
+        'balance_check',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Map<String, Object?>?>(
+        $ImportBatchesTable.$converterbalanceCheckn,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
@@ -1585,6 +1597,7 @@ class $ImportBatchesTable extends ImportBatches
     matchedCount,
     createdCount,
     errors,
+    balanceCheck,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1765,6 +1778,12 @@ class $ImportBatchesTable extends ImportBatches
           data['${effectivePrefix}errors'],
         )!,
       ),
+      balanceCheck: $ImportBatchesTable.$converterbalanceCheckn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}balance_check'],
+        ),
+      ),
     );
   }
 
@@ -1787,6 +1806,10 @@ class $ImportBatchesTable extends ImportBatches
       NullAwareTypeConverter.wrap($converterperiodTo);
   static TypeConverter<List<Object?>, String> $convertererrors =
       const JsonListConverter();
+  static TypeConverter<Map<String, Object?>, String> $converterbalanceCheck =
+      const JsonMapConverter();
+  static TypeConverter<Map<String, Object?>?, String?> $converterbalanceCheckn =
+      NullAwareTypeConverter.wrap($converterbalanceCheck);
 }
 
 class ImportBatch extends DataClass implements Insertable<ImportBatch> {
@@ -1815,6 +1838,11 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
 
   /// Rows that could not be parsed: row number, reason, redacted excerpt.
   final List<Object?> errors;
+
+  /// Whether the statement's money adds up (`StatementCheck.toJson`):
+  /// opening, closing, money in and out, the difference and any breaks.
+  /// Figures only. Added in schema 5.
+  final Map<String, Object?>? balanceCheck;
   const ImportBatch({
     required this.id,
     required this.createdAt,
@@ -1832,6 +1860,7 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
     required this.matchedCount,
     required this.createdCount,
     required this.errors,
+    this.balanceCheck,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1876,6 +1905,11 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
         $ImportBatchesTable.$convertererrors.toSql(errors),
       );
     }
+    if (!nullToAbsent || balanceCheck != null) {
+      map['balance_check'] = Variable<String>(
+        $ImportBatchesTable.$converterbalanceCheckn.toSql(balanceCheck),
+      );
+    }
     return map;
   }
 
@@ -1905,6 +1939,9 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
       matchedCount: Value(matchedCount),
       createdCount: Value(createdCount),
       errors: Value(errors),
+      balanceCheck: balanceCheck == null && nullToAbsent
+          ? const Value.absent()
+          : Value(balanceCheck),
     );
   }
 
@@ -1930,6 +1967,9 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
       matchedCount: serializer.fromJson<int>(json['matchedCount']),
       createdCount: serializer.fromJson<int>(json['createdCount']),
       errors: serializer.fromJson<List<Object?>>(json['errors']),
+      balanceCheck: serializer.fromJson<Map<String, Object?>?>(
+        json['balanceCheck'],
+      ),
     );
   }
   @override
@@ -1952,6 +1992,7 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
       'matchedCount': serializer.toJson<int>(matchedCount),
       'createdCount': serializer.toJson<int>(createdCount),
       'errors': serializer.toJson<List<Object?>>(errors),
+      'balanceCheck': serializer.toJson<Map<String, Object?>?>(balanceCheck),
     };
   }
 
@@ -1972,6 +2013,7 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
     int? matchedCount,
     int? createdCount,
     List<Object?>? errors,
+    Value<Map<String, Object?>?> balanceCheck = const Value.absent(),
   }) => ImportBatch(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1989,6 +2031,7 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
     matchedCount: matchedCount ?? this.matchedCount,
     createdCount: createdCount ?? this.createdCount,
     errors: errors ?? this.errors,
+    balanceCheck: balanceCheck.present ? balanceCheck.value : this.balanceCheck,
   );
   ImportBatch copyWithCompanion(ImportBatchesCompanion data) {
     return ImportBatch(
@@ -2020,6 +2063,9 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
           ? data.createdCount.value
           : this.createdCount,
       errors: data.errors.present ? data.errors.value : this.errors,
+      balanceCheck: data.balanceCheck.present
+          ? data.balanceCheck.value
+          : this.balanceCheck,
     );
   }
 
@@ -2041,7 +2087,8 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
           ..write('duplicateCount: $duplicateCount, ')
           ..write('matchedCount: $matchedCount, ')
           ..write('createdCount: $createdCount, ')
-          ..write('errors: $errors')
+          ..write('errors: $errors, ')
+          ..write('balanceCheck: $balanceCheck')
           ..write(')'))
         .toString();
   }
@@ -2064,6 +2111,7 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
     matchedCount,
     createdCount,
     errors,
+    balanceCheck,
   );
   @override
   bool operator ==(Object other) =>
@@ -2084,7 +2132,8 @@ class ImportBatch extends DataClass implements Insertable<ImportBatch> {
           other.duplicateCount == this.duplicateCount &&
           other.matchedCount == this.matchedCount &&
           other.createdCount == this.createdCount &&
-          other.errors == this.errors);
+          other.errors == this.errors &&
+          other.balanceCheck == this.balanceCheck);
 }
 
 class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
@@ -2104,6 +2153,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
   final Value<int> matchedCount;
   final Value<int> createdCount;
   final Value<List<Object?>> errors;
+  final Value<Map<String, Object?>?> balanceCheck;
   final Value<int> rowid;
   const ImportBatchesCompanion({
     this.id = const Value.absent(),
@@ -2122,6 +2172,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
     this.matchedCount = const Value.absent(),
     this.createdCount = const Value.absent(),
     this.errors = const Value.absent(),
+    this.balanceCheck = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ImportBatchesCompanion.insert({
@@ -2141,6 +2192,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
     this.matchedCount = const Value.absent(),
     this.createdCount = const Value.absent(),
     this.errors = const Value.absent(),
+    this.balanceCheck = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -2164,6 +2216,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
     Expression<int>? matchedCount,
     Expression<int>? createdCount,
     Expression<String>? errors,
+    Expression<String>? balanceCheck,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2183,6 +2236,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
       if (matchedCount != null) 'matched_count': matchedCount,
       if (createdCount != null) 'created_count': createdCount,
       if (errors != null) 'errors': errors,
+      if (balanceCheck != null) 'balance_check': balanceCheck,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2204,6 +2258,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
     Value<int>? matchedCount,
     Value<int>? createdCount,
     Value<List<Object?>>? errors,
+    Value<Map<String, Object?>?>? balanceCheck,
     Value<int>? rowid,
   }) {
     return ImportBatchesCompanion(
@@ -2223,6 +2278,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
       matchedCount: matchedCount ?? this.matchedCount,
       createdCount: createdCount ?? this.createdCount,
       errors: errors ?? this.errors,
+      balanceCheck: balanceCheck ?? this.balanceCheck,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2288,6 +2344,11 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
         $ImportBatchesTable.$convertererrors.toSql(errors.value),
       );
     }
+    if (balanceCheck.present) {
+      map['balance_check'] = Variable<String>(
+        $ImportBatchesTable.$converterbalanceCheckn.toSql(balanceCheck.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2313,6 +2374,7 @@ class ImportBatchesCompanion extends UpdateCompanion<ImportBatch> {
           ..write('matchedCount: $matchedCount, ')
           ..write('createdCount: $createdCount, ')
           ..write('errors: $errors, ')
+          ..write('balanceCheck: $balanceCheck, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4845,6 +4907,37 @@ class $TransactionsTable extends Transactions
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<ReviewState, String> reviewState =
+      GeneratedColumn<String>(
+        'review_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('confirmed'),
+      ).withConverter<ReviewState>($TransactionsTable.$converterreviewState);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<Object?>, String>
+  reviewFlags = GeneratedColumn<String>(
+    'review_flags',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<Object?>>($TransactionsTable.$converterreviewFlags);
+  static const VerificationMeta _possibleDuplicateOfMeta =
+      const VerificationMeta('possibleDuplicateOf');
+  @override
+  late final GeneratedColumn<String> possibleDuplicateOf =
+      GeneratedColumn<String>(
+        'possible_duplicate_of',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
@@ -4874,6 +4967,9 @@ class $TransactionsTable extends Transactions
     reconciliationStatus,
     notes,
     deletedAt,
+    reviewState,
+    reviewFlags,
+    possibleDuplicateOf,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5035,6 +5131,15 @@ class $TransactionsTable extends Transactions
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
+    if (data.containsKey('possible_duplicate_of')) {
+      context.handle(
+        _possibleDuplicateOfMeta,
+        possibleDuplicateOf.isAcceptableOrUnknown(
+          data['possible_duplicate_of']!,
+          _possibleDuplicateOfMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5173,6 +5278,22 @@ class $TransactionsTable extends Transactions
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      reviewState: $TransactionsTable.$converterreviewState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}review_state'],
+        )!,
+      ),
+      reviewFlags: $TransactionsTable.$converterreviewFlags.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}review_flags'],
+        )!,
+      ),
+      possibleDuplicateOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}possible_duplicate_of'],
+      ),
     );
   }
 
@@ -5203,6 +5324,10 @@ class $TransactionsTable extends Transactions
   $converterreconciliationStatus = const WireEnumConverter(
     ReconciliationStatus.values,
   );
+  static TypeConverter<ReviewState, String> $converterreviewState =
+      const WireEnumConverter(ReviewState.values);
+  static TypeConverter<List<Object?>, String> $converterreviewFlags =
+      const JsonListConverter();
 }
 
 class Transaction extends DataClass implements Insertable<Transaction> {
@@ -5250,6 +5375,16 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final ReconciliationStatus reconciliationStatus;
   final String? notes;
   final DateTime? deletedAt;
+
+  /// Only confirmed transactions count anywhere. Imports leave doubtful
+  /// rows pending in the inbox. Added in schema 5.
+  final ReviewState reviewState;
+
+  /// Why it is pending: `ReviewFlag` wire names. Added in schema 5.
+  final List<Object?> reviewFlags;
+
+  /// The existing transaction this one may repeat. Added in schema 5.
+  final String? possibleDuplicateOf;
   const Transaction({
     required this.id,
     required this.createdAt,
@@ -5279,6 +5414,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     required this.reconciliationStatus,
     this.notes,
     this.deletedAt,
+    required this.reviewState,
+    required this.reviewFlags,
+    this.possibleDuplicateOf,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5375,6 +5513,19 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    {
+      map['review_state'] = Variable<String>(
+        $TransactionsTable.$converterreviewState.toSql(reviewState),
+      );
+    }
+    {
+      map['review_flags'] = Variable<String>(
+        $TransactionsTable.$converterreviewFlags.toSql(reviewFlags),
+      );
+    }
+    if (!nullToAbsent || possibleDuplicateOf != null) {
+      map['possible_duplicate_of'] = Variable<String>(possibleDuplicateOf);
+    }
     return map;
   }
 
@@ -5436,6 +5587,11 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      reviewState: Value(reviewState),
+      reviewFlags: Value(reviewFlags),
+      possibleDuplicateOf: possibleDuplicateOf == null && nullToAbsent
+          ? const Value.absent()
+          : Value(possibleDuplicateOf),
     );
   }
 
@@ -5483,6 +5639,11 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       ),
       notes: serializer.fromJson<String?>(json['notes']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      reviewState: serializer.fromJson<ReviewState>(json['reviewState']),
+      reviewFlags: serializer.fromJson<List<Object?>>(json['reviewFlags']),
+      possibleDuplicateOf: serializer.fromJson<String?>(
+        json['possibleDuplicateOf'],
+      ),
     );
   }
   @override
@@ -5521,6 +5682,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       ),
       'notes': serializer.toJson<String?>(notes),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'reviewState': serializer.toJson<ReviewState>(reviewState),
+      'reviewFlags': serializer.toJson<List<Object?>>(reviewFlags),
+      'possibleDuplicateOf': serializer.toJson<String?>(possibleDuplicateOf),
     };
   }
 
@@ -5553,6 +5717,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     ReconciliationStatus? reconciliationStatus,
     Value<String?> notes = const Value.absent(),
     Value<DateTime?> deletedAt = const Value.absent(),
+    ReviewState? reviewState,
+    List<Object?>? reviewFlags,
+    Value<String?> possibleDuplicateOf = const Value.absent(),
   }) => Transaction(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -5594,6 +5761,11 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     reconciliationStatus: reconciliationStatus ?? this.reconciliationStatus,
     notes: notes.present ? notes.value : this.notes,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    reviewState: reviewState ?? this.reviewState,
+    reviewFlags: reviewFlags ?? this.reviewFlags,
+    possibleDuplicateOf: possibleDuplicateOf.present
+        ? possibleDuplicateOf.value
+        : this.possibleDuplicateOf,
   );
   Transaction copyWithCompanion(TransactionsCompanion data) {
     return Transaction(
@@ -5651,6 +5823,15 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           : this.reconciliationStatus,
       notes: data.notes.present ? data.notes.value : this.notes,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      reviewState: data.reviewState.present
+          ? data.reviewState.value
+          : this.reviewState,
+      reviewFlags: data.reviewFlags.present
+          ? data.reviewFlags.value
+          : this.reviewFlags,
+      possibleDuplicateOf: data.possibleDuplicateOf.present
+          ? data.possibleDuplicateOf.value
+          : this.possibleDuplicateOf,
     );
   }
 
@@ -5684,7 +5865,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('transferPairId: $transferPairId, ')
           ..write('reconciliationStatus: $reconciliationStatus, ')
           ..write('notes: $notes, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('reviewState: $reviewState, ')
+          ..write('reviewFlags: $reviewFlags, ')
+          ..write('possibleDuplicateOf: $possibleDuplicateOf')
           ..write(')'))
         .toString();
   }
@@ -5719,6 +5903,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     reconciliationStatus,
     notes,
     deletedAt,
+    reviewState,
+    reviewFlags,
+    possibleDuplicateOf,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5751,7 +5938,10 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.transferPairId == this.transferPairId &&
           other.reconciliationStatus == this.reconciliationStatus &&
           other.notes == this.notes &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.reviewState == this.reviewState &&
+          other.reviewFlags == this.reviewFlags &&
+          other.possibleDuplicateOf == this.possibleDuplicateOf);
 }
 
 class TransactionsCompanion extends UpdateCompanion<Transaction> {
@@ -5783,6 +5973,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<ReconciliationStatus> reconciliationStatus;
   final Value<String?> notes;
   final Value<DateTime?> deletedAt;
+  final Value<ReviewState> reviewState;
+  final Value<List<Object?>> reviewFlags;
+  final Value<String?> possibleDuplicateOf;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -5813,6 +6006,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.reconciliationStatus = const Value.absent(),
     this.notes = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.reviewState = const Value.absent(),
+    this.reviewFlags = const Value.absent(),
+    this.possibleDuplicateOf = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -5844,6 +6040,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     required ReconciliationStatus reconciliationStatus,
     this.notes = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.reviewState = const Value.absent(),
+    this.reviewFlags = const Value.absent(),
+    this.possibleDuplicateOf = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -5884,6 +6083,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<String>? reconciliationStatus,
     Expression<String>? notes,
     Expression<DateTime>? deletedAt,
+    Expression<String>? reviewState,
+    Expression<String>? reviewFlags,
+    Expression<String>? possibleDuplicateOf,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5918,6 +6120,10 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
         'reconciliation_status': reconciliationStatus,
       if (notes != null) 'notes': notes,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (reviewState != null) 'review_state': reviewState,
+      if (reviewFlags != null) 'review_flags': reviewFlags,
+      if (possibleDuplicateOf != null)
+        'possible_duplicate_of': possibleDuplicateOf,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5951,6 +6157,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<ReconciliationStatus>? reconciliationStatus,
     Value<String?>? notes,
     Value<DateTime?>? deletedAt,
+    Value<ReviewState>? reviewState,
+    Value<List<Object?>>? reviewFlags,
+    Value<String?>? possibleDuplicateOf,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -5983,6 +6192,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       reconciliationStatus: reconciliationStatus ?? this.reconciliationStatus,
       notes: notes ?? this.notes,
       deletedAt: deletedAt ?? this.deletedAt,
+      reviewState: reviewState ?? this.reviewState,
+      reviewFlags: reviewFlags ?? this.reviewFlags,
+      possibleDuplicateOf: possibleDuplicateOf ?? this.possibleDuplicateOf,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6098,6 +6310,21 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (reviewState.present) {
+      map['review_state'] = Variable<String>(
+        $TransactionsTable.$converterreviewState.toSql(reviewState.value),
+      );
+    }
+    if (reviewFlags.present) {
+      map['review_flags'] = Variable<String>(
+        $TransactionsTable.$converterreviewFlags.toSql(reviewFlags.value),
+      );
+    }
+    if (possibleDuplicateOf.present) {
+      map['possible_duplicate_of'] = Variable<String>(
+        possibleDuplicateOf.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6135,6 +6362,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('reconciliationStatus: $reconciliationStatus, ')
           ..write('notes: $notes, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('reviewState: $reviewState, ')
+          ..write('reviewFlags: $reviewFlags, ')
+          ..write('possibleDuplicateOf: $possibleDuplicateOf, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6626,6 +6856,536 @@ class TransactionSourcesCompanion extends UpdateCompanion<TransactionSource> {
           ..write('transactionId: $transactionId, ')
           ..write('sourceRecordId: $sourceRecordId, ')
           ..write('kind: $kind, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecordEventsTable extends RecordEvents
+    with TableInfo<$RecordEventsTable, RecordEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RecordAction, String> action =
+      GeneratedColumn<String>(
+        'action',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RecordAction>($RecordEventsTable.$converteraction);
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+    'transaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
+    'batch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>?, String>
+  detail = GeneratedColumn<String>(
+    'detail',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Map<String, Object?>?>($RecordEventsTable.$converterdetailn);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    version,
+    action,
+    transactionId,
+    batchId,
+    detail,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'record_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecordEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      action: $RecordEventsTable.$converteraction.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}action'],
+        )!,
+      ),
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transaction_id'],
+      ),
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_id'],
+      ),
+      detail: $RecordEventsTable.$converterdetailn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}detail'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  $RecordEventsTable createAlias(String alias) {
+    return $RecordEventsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<RecordAction, String> $converteraction =
+      const WireEnumConverter(RecordAction.values);
+  static TypeConverter<Map<String, Object?>, String> $converterdetail =
+      const JsonMapConverter();
+  static TypeConverter<Map<String, Object?>?, String?> $converterdetailn =
+      NullAwareTypeConverter.wrap($converterdetail);
+}
+
+class RecordEvent extends DataClass implements Insertable<RecordEvent> {
+  /// UUID v7, created with `newId()`.
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Starts at 1 and goes up by one on every change. AI proposals record the
+  /// versions they were based on, so a proposal made against an older version
+  /// is marked stale instead of being applied.
+  final int version;
+  final RecordAction action;
+  final String? transactionId;
+  final String? batchId;
+
+  /// E.g. `{"into": "<id>"}` for a merge.
+  final Map<String, Object?>? detail;
+  const RecordEvent({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    required this.action,
+    this.transactionId,
+    this.batchId,
+    this.detail,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['version'] = Variable<int>(version);
+    {
+      map['action'] = Variable<String>(
+        $RecordEventsTable.$converteraction.toSql(action),
+      );
+    }
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<String>(transactionId);
+    }
+    if (!nullToAbsent || batchId != null) {
+      map['batch_id'] = Variable<String>(batchId);
+    }
+    if (!nullToAbsent || detail != null) {
+      map['detail'] = Variable<String>(
+        $RecordEventsTable.$converterdetailn.toSql(detail),
+      );
+    }
+    return map;
+  }
+
+  RecordEventsCompanion toCompanion(bool nullToAbsent) {
+    return RecordEventsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      action: Value(action),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+      batchId: batchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(batchId),
+      detail: detail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detail),
+    );
+  }
+
+  factory RecordEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordEvent(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      action: serializer.fromJson<RecordAction>(json['action']),
+      transactionId: serializer.fromJson<String?>(json['transactionId']),
+      batchId: serializer.fromJson<String?>(json['batchId']),
+      detail: serializer.fromJson<Map<String, Object?>?>(json['detail']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'action': serializer.toJson<RecordAction>(action),
+      'transactionId': serializer.toJson<String?>(transactionId),
+      'batchId': serializer.toJson<String?>(batchId),
+      'detail': serializer.toJson<Map<String, Object?>?>(detail),
+    };
+  }
+
+  RecordEvent copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? version,
+    RecordAction? action,
+    Value<String?> transactionId = const Value.absent(),
+    Value<String?> batchId = const Value.absent(),
+    Value<Map<String, Object?>?> detail = const Value.absent(),
+  }) => RecordEvent(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    action: action ?? this.action,
+    transactionId: transactionId.present
+        ? transactionId.value
+        : this.transactionId,
+    batchId: batchId.present ? batchId.value : this.batchId,
+    detail: detail.present ? detail.value : this.detail,
+  );
+  RecordEvent copyWithCompanion(RecordEventsCompanion data) {
+    return RecordEvent(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      action: data.action.present ? data.action.value : this.action,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
+      detail: data.detail.present ? data.detail.value : this.detail,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordEvent(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('action: $action, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('batchId: $batchId, ')
+          ..write('detail: $detail')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    version,
+    action,
+    transactionId,
+    batchId,
+    detail,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordEvent &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.action == this.action &&
+          other.transactionId == this.transactionId &&
+          other.batchId == this.batchId &&
+          other.detail == this.detail);
+}
+
+class RecordEventsCompanion extends UpdateCompanion<RecordEvent> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> version;
+  final Value<RecordAction> action;
+  final Value<String?> transactionId;
+  final Value<String?> batchId;
+  final Value<Map<String, Object?>?> detail;
+  final Value<int> rowid;
+  const RecordEventsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.action = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.batchId = const Value.absent(),
+    this.detail = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecordEventsCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.version = const Value.absent(),
+    required RecordAction action,
+    this.transactionId = const Value.absent(),
+    this.batchId = const Value.absent(),
+    this.detail = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       action = Value(action);
+  static Insertable<RecordEvent> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? version,
+    Expression<String>? action,
+    Expression<String>? transactionId,
+    Expression<String>? batchId,
+    Expression<String>? detail,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (action != null) 'action': action,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (batchId != null) 'batch_id': batchId,
+      if (detail != null) 'detail': detail,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecordEventsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? version,
+    Value<RecordAction>? action,
+    Value<String?>? transactionId,
+    Value<String?>? batchId,
+    Value<Map<String, Object?>?>? detail,
+    Value<int>? rowid,
+  }) {
+    return RecordEventsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      action: action ?? this.action,
+      transactionId: transactionId ?? this.transactionId,
+      batchId: batchId ?? this.batchId,
+      detail: detail ?? this.detail,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(
+        $RecordEventsTable.$converteraction.toSql(action.value),
+      );
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (batchId.present) {
+      map['batch_id'] = Variable<String>(batchId.value);
+    }
+    if (detail.present) {
+      map['detail'] = Variable<String>(
+        $RecordEventsTable.$converterdetailn.toSql(detail.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('action: $action, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('batchId: $batchId, ')
+          ..write('detail: $detail, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14888,6 +15648,7 @@ abstract class _$FinanceDatabase extends GeneratedDatabase {
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $TransactionSourcesTable transactionSources =
       $TransactionSourcesTable(this);
+  late final $RecordEventsTable recordEvents = $RecordEventsTable(this);
   late final $ReconciliationReviewsTable reconciliationReviews =
       $ReconciliationReviewsTable(this);
   late final $TrainingLabelsTable trainingLabels = $TrainingLabelsTable(this);
@@ -14927,6 +15688,10 @@ abstract class _$FinanceDatabase extends GeneratedDatabase {
     'transactions_account_date',
     'CREATE INDEX transactions_account_date ON transactions (account_id, local_date)',
   );
+  late final Index transactionsReviewState = Index(
+    'transactions_review_state',
+    'CREATE INDEX transactions_review_state ON transactions (review_state)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14940,6 +15705,7 @@ abstract class _$FinanceDatabase extends GeneratedDatabase {
     categoryRules,
     transactions,
     transactionSources,
+    recordEvents,
     reconciliationReviews,
     trainingLabels,
     budgets,
@@ -14958,6 +15724,7 @@ abstract class _$FinanceDatabase extends GeneratedDatabase {
     transactionsUpiRef,
     transactionsAmountDate,
     transactionsAccountDate,
+    transactionsReviewState,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -15846,6 +16613,7 @@ typedef $$ImportBatchesTableCreateCompanionBuilder =
       Value<int> matchedCount,
       Value<int> createdCount,
       Value<List<Object?>> errors,
+      Value<Map<String, Object?>?> balanceCheck,
       Value<int> rowid,
     });
 typedef $$ImportBatchesTableUpdateCompanionBuilder =
@@ -15866,6 +16634,7 @@ typedef $$ImportBatchesTableUpdateCompanionBuilder =
       Value<int> matchedCount,
       Value<int> createdCount,
       Value<List<Object?>> errors,
+      Value<Map<String, Object?>?> balanceCheck,
       Value<int> rowid,
     });
 
@@ -16004,6 +16773,16 @@ class $$ImportBatchesTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<
+    Map<String, Object?>?,
+    Map<String, Object>?,
+    String
+  >
+  get balanceCheck => $composableBuilder(
+    column: $table.balanceCheck,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   $$AccountsTableFilterComposer get accountId {
     final $$AccountsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -16137,6 +16916,11 @@ class $$ImportBatchesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get balanceCheck => $composableBuilder(
+    column: $table.balanceCheck,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$AccountsTableOrderingComposer get accountId {
     final $$AccountsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -16227,6 +17011,12 @@ class $$ImportBatchesTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<List<Object?>, String> get errors =>
       $composableBuilder(column: $table.errors, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>?, String>
+  get balanceCheck => $composableBuilder(
+    column: $table.balanceCheck,
+    builder: (column) => column,
+  );
 
   $$AccountsTableAnnotationComposer get accountId {
     final $$AccountsTableAnnotationComposer composer = $composerBuilder(
@@ -16323,6 +17113,8 @@ class $$ImportBatchesTableTableManager
                 Value<int> matchedCount = const Value.absent(),
                 Value<int> createdCount = const Value.absent(),
                 Value<List<Object?>> errors = const Value.absent(),
+                Value<Map<String, Object?>?> balanceCheck =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ImportBatchesCompanion(
                 id: id,
@@ -16341,6 +17133,7 @@ class $$ImportBatchesTableTableManager
                 matchedCount: matchedCount,
                 createdCount: createdCount,
                 errors: errors,
+                balanceCheck: balanceCheck,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -16361,6 +17154,8 @@ class $$ImportBatchesTableTableManager
                 Value<int> matchedCount = const Value.absent(),
                 Value<int> createdCount = const Value.absent(),
                 Value<List<Object?>> errors = const Value.absent(),
+                Value<Map<String, Object?>?> balanceCheck =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ImportBatchesCompanion.insert(
                 id: id,
@@ -16379,6 +17174,7 @@ class $$ImportBatchesTableTableManager
                 matchedCount: matchedCount,
                 createdCount: createdCount,
                 errors: errors,
+                balanceCheck: balanceCheck,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -18576,6 +19372,9 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       required ReconciliationStatus reconciliationStatus,
       Value<String?> notes,
       Value<DateTime?> deletedAt,
+      Value<ReviewState> reviewState,
+      Value<List<Object?>> reviewFlags,
+      Value<String?> possibleDuplicateOf,
       Value<int> rowid,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
@@ -18608,6 +19407,9 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<ReconciliationStatus> reconciliationStatus,
       Value<String?> notes,
       Value<DateTime?> deletedAt,
+      Value<ReviewState> reviewState,
+      Value<List<Object?>> reviewFlags,
+      Value<String?> possibleDuplicateOf,
       Value<int> rowid,
     });
 
@@ -18883,6 +19685,23 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ReviewState, ReviewState, String>
+  get reviewState => $composableBuilder(
+    column: $table.reviewState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<Object?>, List<Object>, String>
+  get reviewFlags => $composableBuilder(
+    column: $table.reviewFlags,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get possibleDuplicateOf => $composableBuilder(
+    column: $table.possibleDuplicateOf,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19166,6 +19985,21 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get reviewState => $composableBuilder(
+    column: $table.reviewState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewFlags => $composableBuilder(
+    column: $table.reviewFlags,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get possibleDuplicateOf => $composableBuilder(
+    column: $table.possibleDuplicateOf,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$AccountsTableOrderingComposer get accountId {
     final $$AccountsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -19345,6 +20179,23 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ReviewState, String> get reviewState =>
+      $composableBuilder(
+        column: $table.reviewState,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<List<Object?>, String> get reviewFlags =>
+      $composableBuilder(
+        column: $table.reviewFlags,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get possibleDuplicateOf => $composableBuilder(
+    column: $table.possibleDuplicateOf,
+    builder: (column) => column,
+  );
 
   $$AccountsTableAnnotationComposer get accountId {
     final $$AccountsTableAnnotationComposer composer = $composerBuilder(
@@ -19560,6 +20411,9 @@ class $$TransactionsTableTableManager
                     const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<ReviewState> reviewState = const Value.absent(),
+                Value<List<Object?>> reviewFlags = const Value.absent(),
+                Value<String?> possibleDuplicateOf = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -19590,6 +20444,9 @@ class $$TransactionsTableTableManager
                 reconciliationStatus: reconciliationStatus,
                 notes: notes,
                 deletedAt: deletedAt,
+                reviewState: reviewState,
+                reviewFlags: reviewFlags,
+                possibleDuplicateOf: possibleDuplicateOf,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19623,6 +20480,9 @@ class $$TransactionsTableTableManager
                 required ReconciliationStatus reconciliationStatus,
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<ReviewState> reviewState = const Value.absent(),
+                Value<List<Object?>> reviewFlags = const Value.absent(),
+                Value<String?> possibleDuplicateOf = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -19653,6 +20513,9 @@ class $$TransactionsTableTableManager
                 reconciliationStatus: reconciliationStatus,
                 notes: notes,
                 deletedAt: deletedAt,
+                reviewState: reviewState,
+                reviewFlags: reviewFlags,
+                possibleDuplicateOf: possibleDuplicateOf,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -20283,6 +21146,282 @@ typedef $$TransactionSourcesTableProcessedTableManager =
       (TransactionSource, $$TransactionSourcesTableReferences),
       TransactionSource,
       PrefetchHooks Function({bool transactionId, bool sourceRecordId})
+    >;
+typedef $$RecordEventsTableCreateCompanionBuilder =
+    RecordEventsCompanion Function({
+      required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> version,
+      required RecordAction action,
+      Value<String?> transactionId,
+      Value<String?> batchId,
+      Value<Map<String, Object?>?> detail,
+      Value<int> rowid,
+    });
+typedef $$RecordEventsTableUpdateCompanionBuilder =
+    RecordEventsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> version,
+      Value<RecordAction> action,
+      Value<String?> transactionId,
+      Value<String?> batchId,
+      Value<Map<String, Object?>?> detail,
+      Value<int> rowid,
+    });
+
+class $$RecordEventsTableFilterComposer
+    extends Composer<_$FinanceDatabase, $RecordEventsTable> {
+  $$RecordEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<RecordAction, RecordAction, String>
+  get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, Object?>?,
+    Map<String, Object>?,
+    String
+  >
+  get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$RecordEventsTableOrderingComposer
+    extends Composer<_$FinanceDatabase, $RecordEventsTable> {
+  $$RecordEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecordEventsTableAnnotationComposer
+    extends Composer<_$FinanceDatabase, $RecordEventsTable> {
+  $$RecordEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordAction, String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get batchId =>
+      $composableBuilder(column: $table.batchId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>?, String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
+}
+
+class $$RecordEventsTableTableManager
+    extends
+        RootTableManager<
+          _$FinanceDatabase,
+          $RecordEventsTable,
+          RecordEvent,
+          $$RecordEventsTableFilterComposer,
+          $$RecordEventsTableOrderingComposer,
+          $$RecordEventsTableAnnotationComposer,
+          $$RecordEventsTableCreateCompanionBuilder,
+          $$RecordEventsTableUpdateCompanionBuilder,
+          (
+            RecordEvent,
+            BaseReferences<_$FinanceDatabase, $RecordEventsTable, RecordEvent>,
+          ),
+          RecordEvent,
+          PrefetchHooks Function()
+        > {
+  $$RecordEventsTableTableManager(
+    _$FinanceDatabase db,
+    $RecordEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<RecordAction> action = const Value.absent(),
+                Value<String?> transactionId = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
+                Value<Map<String, Object?>?> detail = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordEventsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                action: action,
+                transactionId: transactionId,
+                batchId: batchId,
+                detail: detail,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> version = const Value.absent(),
+                required RecordAction action,
+                Value<String?> transactionId = const Value.absent(),
+                Value<String?> batchId = const Value.absent(),
+                Value<Map<String, Object?>?> detail = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordEventsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                action: action,
+                transactionId: transactionId,
+                batchId: batchId,
+                detail: detail,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecordEventsTable, RecordEvent>(table),
+                  BaseReferences<
+                    _$FinanceDatabase,
+                    $RecordEventsTable,
+                    RecordEvent
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecordEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FinanceDatabase,
+      $RecordEventsTable,
+      RecordEvent,
+      $$RecordEventsTableFilterComposer,
+      $$RecordEventsTableOrderingComposer,
+      $$RecordEventsTableAnnotationComposer,
+      $$RecordEventsTableCreateCompanionBuilder,
+      $$RecordEventsTableUpdateCompanionBuilder,
+      (
+        RecordEvent,
+        BaseReferences<_$FinanceDatabase, $RecordEventsTable, RecordEvent>,
+      ),
+      RecordEvent,
+      PrefetchHooks Function()
     >;
 typedef $$ReconciliationReviewsTableCreateCompanionBuilder =
     ReconciliationReviewsCompanion Function({
@@ -25387,6 +26526,8 @@ class $FinanceDatabaseManager {
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$TransactionSourcesTableTableManager get transactionSources =>
       $$TransactionSourcesTableTableManager(_db, _db.transactionSources);
+  $$RecordEventsTableTableManager get recordEvents =>
+      $$RecordEventsTableTableManager(_db, _db.recordEvents);
   $$ReconciliationReviewsTableTableManager get reconciliationReviews =>
       $$ReconciliationReviewsTableTableManager(_db, _db.reconciliationReviews);
   $$TrainingLabelsTableTableManager get trainingLabels =>

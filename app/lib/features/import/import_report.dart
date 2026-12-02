@@ -13,6 +13,7 @@ class ImportReport extends StatelessWidget {
     required this.outcome,
     required this.onDone,
     required this.onImportAnother,
+    this.onReview,
     this.rowLabel = 'Line',
   });
 
@@ -22,6 +23,9 @@ class ImportReport extends StatelessWidget {
   final String rowLabel;
   final VoidCallback onDone;
   final VoidCallback onImportAnother;
+
+  /// Opens the inbox, for rows left waiting.
+  final VoidCallback? onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,7 @@ class ImportReport extends StatelessWidget {
           children: [
             Expanded(
               child: StatTile(
-                value: '${outcome.created}',
+                value: '${outcome.created - outcome.toReview}',
                 label: 'added',
                 tone: BudgetTone.good,
               ),
@@ -56,6 +60,45 @@ class ImportReport extends StatelessWidget {
             ),
           ],
         ),
+        if (outcome.balance case final b?) ...[
+          const SizedBox(height: Space.m),
+          b.state == StatementBalance.balanced
+              ? _Note(
+                  icon: Icons.check_circle_outline_rounded,
+                  color: c.good,
+                  text:
+                      'The statement adds up: ${formatInr(b.opening!)} to '
+                      'start, ${formatInr(b.moneyIn)} in, '
+                      '${formatInr(b.moneyOut)} out, '
+                      '${formatInr(b.closing!)} at the end.',
+                )
+              : _Note(
+                  icon: Icons.balance_rounded,
+                  color: c.caution,
+                  text: b.difference == null || b.difference!.isZero
+                      ? "The statement's running balance doesn't add up "
+                            'in places. A row may be missing or misread. '
+                            'Nothing was added to make it fit.'
+                      : 'The statement is ${formatInr(b.difference!.abs())} '
+                            'off: its closing balance is '
+                            '${b.difference!.isNegative ? 'lower' : 'higher'} '
+                            'than its rows explain. A row may be missing or '
+                            'misread. Nothing was added to make it fit.',
+                ),
+        ],
+        if (outcome.toReview > 0) ...[
+          const SizedBox(height: Space.m),
+          _Note(
+            icon: Icons.inbox_outlined,
+            color: c.caution,
+            text:
+                '${outcome.toReview} '
+                '${outcome.toReview == 1 ? 'row is' : 'rows are'} waiting in '
+                'your inbox: they may repeat something you already have, or '
+                "sit where the balance doesn't add up. They don't count "
+                'until you add them.',
+          ),
+        ],
         if (outcome.matched > 0) ...[
           const SizedBox(height: Space.m),
           _Note(
@@ -122,7 +165,22 @@ class ImportReport extends StatelessWidget {
             ),
         ],
         const SizedBox(height: Space.xl),
-        PillButton(label: 'See transactions', expand: true, onPressed: onDone),
+        if (outcome.toReview > 0 && onReview != null) ...[
+          PillButton(
+            label: 'Review ${outcome.toReview} in the inbox',
+            expand: true,
+            onPressed: onReview,
+          ),
+          const SizedBox(height: Space.s),
+        ],
+        PillButton(
+          label: 'See transactions',
+          kind: outcome.toReview > 0 && onReview != null
+              ? PillButtonKind.quiet
+              : PillButtonKind.primary,
+          expand: true,
+          onPressed: onDone,
+        ),
         const SizedBox(height: Space.s),
         PillButton(
           label: 'Import another file',

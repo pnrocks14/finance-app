@@ -409,7 +409,7 @@ class CategoryService {
         await (_db.selectOnly(t)
               ..addColumns([count])
               ..where(
-                t.deletedAt.isNull() &
+                t.counts &
                     t.localDate.isBetweenValues(from.toIso(), to.toIso()) &
                     t.flow.equals(TransactionFlow.transfer.wire).not() &
                     (t.categoryId.isNull() |

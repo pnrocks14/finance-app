@@ -95,6 +95,11 @@ final _openingBalance = RegExp(
   caseSensitive: false,
 );
 
+final _closingBalance = RegExp(
+  r'closing\s*balance[^\d-]{0,40}(-?[\d,]+\.\d{2})\s*(Cr|Dr)?',
+  caseSensitive: false,
+);
+
 class _PdfEntry {
   _PdfEntry(this.number, this.date, String firstLine) {
     lines.add(firstLine);
@@ -319,6 +324,13 @@ StatementParseResult parseBankPdfText(String text) {
     errors: errors,
     balanceWarnings: checkBalances(rows),
     skippedBlankLines: 0,
+    statedOpening: openingBalance,
+    statedClosing: () {
+      final m = _closingBalance.firstMatch(text);
+      final v = m == null ? null : Paise.tryParse(m[1]!);
+      if (v == null) return null;
+      return m![2]?.toLowerCase() == 'dr' ? Paise(-v.value.abs()) : v;
+    }(),
   );
 }
 

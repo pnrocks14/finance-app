@@ -6,7 +6,7 @@ up and categorised on the device, and turn into clear pictures of where the mont
 went. There is no server. AI is used only when you tap a button, and nothing it
 suggests changes your data until you approve it.
 
-Status: **Phase 6a** (goal planner). Phase 1 built the scaffold, the encrypted
+Status: **Phase 6b** (record inbox). Phase 1 built the scaffold, the encrypted
 database, the app lock (PIN plus fingerprint), the design system and a style sheet
 screen. Phase 2 adds CSV statement import with presets for HDFC, ICICI, SBI, Axis
 and Kotak (checked against a real Kotak export), a column mapper for other banks,
@@ -27,7 +27,12 @@ income and transfers by hand with a calculator keypad, your own categories,
 monthly budgets and a saved dark mode. Phase 6a adds goals: whether each
 goal fits the money you have room to save each month, what to set aside,
 progress against a saved plan, what-ifs and rule-based advice, all worked
-out on the phone with no AI (see ADR 0011). Reading SMS and AI arrive
+out on the phone with no AI (see ADR 0011). Phase 6b adds a record
+inbox: each statement is checked (opening + money in − money out =
+closing), rows that may repeat one you have or sit where the balance
+breaks wait for you before they count, imports can be undone, the app asks
+about gaps and regular payments it hasn't seen, and you can paste a bank
+SMS to add a payment (ADR 0012). Reading SMS automatically and AI arrive
 next. The plan lives in
 [the plan doc](https://claude.ai/code/artifact/d641d641-c3c2-44a0-8234-2bcf6671e465).
 
@@ -120,6 +125,11 @@ output is at `app/build/app/outputs/flutter-apk/app-release.apk`.
    read, with its line number and reason. Importing the same file again adds
    nothing, and a payment that's in both a bank and an app statement is kept
    once, with the app's payee name.
+6. The report says whether the statement adds up. Rows that may repeat a
+   transaction you already have, or that sit where the balance stops adding
+   up, wait in the **Inbox** (the tray icon) and don't count until you add
+   them. From the inbox you can also undo an import, put skipped rows back,
+   answer check-ups about missing statements, and paste a bank SMS.
 
 ## Privacy and security
 

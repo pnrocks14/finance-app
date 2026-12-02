@@ -91,6 +91,7 @@ class AccountsRepository {
       FROM accounts a
       LEFT JOIN transactions t
         ON t.account_id = a.id AND t.deleted_at IS NULL
+          AND t.review_state = 'confirmed'
       GROUP BY a.id
       ''',
       readsFrom: {_db.accounts, _db.transactions},
