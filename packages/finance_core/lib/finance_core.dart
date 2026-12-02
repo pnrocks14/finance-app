@@ -30,4 +30,6 @@ export 'src/models/enums.dart';
 export 'src/money/amount_expression.dart';
 export 'src/money/inr_format.dart';
 export 'src/money/paise.dart';
+export 'src/records/record_checks.dart';
+export 'src/records/statement_check.dart';
 export 'src/time/local_date.dart';

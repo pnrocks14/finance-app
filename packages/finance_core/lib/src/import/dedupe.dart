@@ -34,3 +34,7 @@ List<String> statementRowHashes(String accountId, List<StatementRow> rows) {
       }(),
   ];
 }
+
+/// Dedupe hash for one SMS, so pasting the same message twice adds nothing.
+String smsHash(String body) =>
+    sha256.convert(utf8.encode('sms:v1|${_normalize(body)}')).toString();

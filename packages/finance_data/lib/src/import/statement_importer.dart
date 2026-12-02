@@ -4,6 +4,7 @@ import 'package:finance_core/finance_core.dart';
 import '../categories/category_service.dart';
 import '../db/database.dart';
 import 'ledger_links.dart';
+import 'review_flags.dart';
 
 /// What an import did, for the import report screen. Every line of the file
 /// after the header is counted in exactly one of [created], [matched],
@@ -18,6 +19,8 @@ final class ImportOutcome {
     required this.balanceWarnings,
     required this.transfersMarked,
     this.needsCategory = 0,
+    this.toReview = 0,
+    this.balance,
   });
 
   final String batchId;
@@ -34,6 +37,14 @@ final class ImportOutcome {
   /// Transactions in the statement's period still without a confident
   /// category, for the review list.
   final int needsCategory;
+
+  /// New rows left waiting in the inbox: possible duplicates, or rows where
+  /// the balance stops adding up.
+  final int toReview;
+
+  /// Whether the statement's money adds up; null for files without
+  /// balances to check.
+  final StatementCheck? balance;
 
   int get failed => errors.length;
 }
@@ -97,24 +108,43 @@ class StatementImporter {
             ),
           );
 
+      final check = checkStatement(
+        result.rows,
+        statedOpening: result.statedOpening,
+        statedClosing: result.statedClosing,
+      );
       final hashes = statementRowHashes(accountId, result.rows);
       final existing = await _existingHashes(hashes);
       var created = 0;
       var duplicates = 0;
       var matched = 0;
+      var toReview = 0;
+      final batchIds = <String>{};
       for (var i = 0; i < result.rows.length; i++) {
         if (existing.contains(hashes[i])) {
           duplicates++;
           continue;
         }
-        final linked = await _insertRow(
-          accountId,
-          batchId,
-          hashes[i],
-          result.rows[i],
-          now,
+        final row = result.rows[i];
+        final txId = await _insertRow(accountId, batchId, hashes[i], row, now);
+        if (txId == null) {
+          matched++;
+          continue;
+        }
+        created++;
+        final pending = await flagForReview(
+          _db,
+          id: txId,
+          accountId: accountId,
+          direction: row.direction,
+          amount: row.amount,
+          date: row.date,
+          upiRef: parseDescription(row.description).upiRef,
+          batchIds: batchIds,
+          balanceBreak: inBalanceBreak(check, row.date),
         );
-        linked ? matched++ : created++;
+        batchIds.add(txId);
+        if (pending) toReview++;
       }
 
       final from = result.periodFrom?.addDays(-transferSearchDays);
@@ -142,6 +172,7 @@ class StatementImporter {
           duplicateCount: Value(duplicates),
           matchedCount: Value(matched),
           createdCount: Value(created),
+          balanceCheck: Value(check.toJson()),
           errors: Value([
             for (final e in result.errors) e.toJson(),
             for (final w in result.balanceWarnings) w.toJson(),
@@ -159,6 +190,8 @@ class StatementImporter {
         balanceWarnings: result.balanceWarnings,
         transfersMarked: transfers,
         needsCategory: needsCategory,
+        toReview: toReview,
+        balance: check.state == StatementBalance.unknown ? null : check,
       );
     });
   }
@@ -179,8 +212,8 @@ class StatementImporter {
 
   /// Saves the row as evidence, then joins it to the transaction a payment
   /// app's statement already created for it, or creates a new one. Returns
-  /// true when it was joined.
-  Future<bool> _insertRow(
+  /// the new transaction's id, or null when it was joined.
+  Future<String?> _insertRow(
     String accountId,
     String batchId,
     String hash,
@@ -243,7 +276,7 @@ class StatementImporter {
         ),
       );
       await _link(existing.id, recordId, now);
-      return true;
+      return null;
     }
 
     final txId = newId();
@@ -276,7 +309,7 @@ class StatementImporter {
           ),
         );
     await _link(txId, recordId, now);
-    return false;
+    return txId;
   }
 
   Future<void> _link(String txId, String recordId, DateTime now) => _db

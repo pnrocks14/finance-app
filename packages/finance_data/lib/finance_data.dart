@@ -12,6 +12,7 @@ export 'src/repositories/accounts_repository.dart';
 export 'src/repositories/budgets_repository.dart';
 export 'src/repositories/goals_repository.dart';
 export 'src/repositories/manual_entries.dart';
+export 'src/repositories/records_repository.dart';
 export 'src/repositories/transactions_repository.dart';
 export 'src/security/pin_lock.dart';
 export 'src/security/secret_store.dart';

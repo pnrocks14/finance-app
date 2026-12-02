@@ -36,7 +36,7 @@ void main() {
   });
 
   test(
-    'v1 transactions survive the move to v2 with a default reason',
+    'v1 transactions survive every migration, confirmed with a default reason',
     () async {
       final schema = await verifier.schemaAt(1);
       final old = schema.rawDatabase;
@@ -49,11 +49,23 @@ void main() {
       );
 
       final db = FinanceDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 2);
+      await verifier.migrateAndValidate(db, db.schemaVersion);
       final row = await db.select(db.transactions).getSingle();
       expect(row.amountPaise, 45000);
       expect(row.flowReason, FlowReason.direction);
       expect(row.transferPairId, isNull);
+      // Rows from before the inbox count as they always did.
+      expect(row.reviewState, ReviewState.confirmed);
+      expect(row.reviewFlags, isEmpty);
+      // Record history is append-only from the moment it exists.
+      await db.customStatement(
+        'INSERT INTO record_events (id, created_at, updated_at, version, '
+        "action) VALUES ('e1', '$now', '$now', 1, 'confirmed')",
+      );
+      await expectLater(
+        db.customStatement("DELETE FROM record_events WHERE id = 'e1'"),
+        throwsA(anything),
+      );
       await db.close();
     },
   );

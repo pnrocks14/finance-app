@@ -4,6 +4,7 @@ import 'package:finance_core/finance_core.dart';
 import '../categories/category_service.dart';
 import '../db/database.dart';
 import 'ledger_links.dart';
+import 'review_flags.dart';
 import 'statement_importer.dart';
 
 /// One bank account or card in an app statement, with the account it is
@@ -150,21 +151,40 @@ class AppStatementImporter {
       var created = 0;
       var duplicates = 0;
       var matched = 0;
+      var toReview = 0;
+      final batchIds = <String>{};
       for (var i = 0; i < result.rows.length; i++) {
         if (existing.contains(hashes[i])) {
           duplicates++;
           continue;
         }
         final row = result.rows[i];
-        final linked = await _insertRow(
-          accountFor[row.instrument?.key ?? ''],
+        final accountId = accountFor[row.instrument?.key ?? ''];
+        final txId = await _insertRow(
+          accountId,
           batchId,
           hashes[i],
           row,
           result.app,
           now,
         );
-        linked ? matched++ : created++;
+        if (txId == null) {
+          matched++;
+          continue;
+        }
+        created++;
+        final pending = await flagForReview(
+          _db,
+          id: txId,
+          accountId: accountId,
+          direction: row.direction,
+          amount: row.amount,
+          date: row.date,
+          upiRef: row.upiRef,
+          batchIds: batchIds,
+        );
+        batchIds.add(txId);
+        if (pending) toReview++;
       }
 
       final from = result.periodFrom?.addDays(
@@ -220,6 +240,7 @@ class AppStatementImporter {
         balanceWarnings: const [],
         transfersMarked: transfers,
         needsCategory: needsCategory,
+        toReview: toReview,
       );
     });
   }
@@ -294,8 +315,9 @@ class AppStatementImporter {
   }
 
   /// Saves the row as evidence, then joins it to the bank's transaction for
-  /// the same payment or creates a new one. Returns true when joined.
-  Future<bool> _insertRow(
+  /// the same payment or creates a new one. Returns the new transaction's
+  /// id, or null when joined.
+  Future<String?> _insertRow(
     String? accountId,
     String batchId,
     String hash,
@@ -377,7 +399,7 @@ class AppStatementImporter {
         ),
       );
       await _link(existing.id, recordId, now);
-      return true;
+      return null;
     }
 
     final (flow, reason) = row.isSelfTransfer
@@ -414,7 +436,7 @@ class AppStatementImporter {
           ),
         );
     await _link(txId, recordId, now);
-    return false;
+    return txId;
   }
 
   Future<void> _link(String txId, String recordId, DateTime now) => _db

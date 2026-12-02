@@ -405,9 +405,16 @@ final class StatementParseResult {
     required this.errors,
     required this.balanceWarnings,
     required this.skippedBlankLines,
+    this.statedOpening,
+    this.statedClosing,
   });
 
   final DetectedLayout layout;
+
+  /// Opening and closing balances printed on the statement itself, when the
+  /// parser found them. Credit balances are positive.
+  final Paise? statedOpening;
+  final Paise? statedClosing;
   final List<StatementRow> rows;
   final List<RowError> errors;
   final List<BalanceWarning> balanceWarnings;
