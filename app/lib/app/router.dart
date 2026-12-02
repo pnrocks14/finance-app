@@ -19,6 +19,7 @@ import '../features/inbox/inbox_screen.dart';
 import '../features/lock/lock_controller.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/sms/sms_screen.dart';
 import '../features/style_sheet/style_sheet_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import 'splash_screen.dart';
@@ -99,6 +100,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/import', builder: (_, _) => const ImportScreen()),
       GoRoute(path: '/inbox', builder: (_, _) => const InboxScreen()),
+      GoRoute(path: '/sms', builder: (_, _) => const SmsScreen()),
       GoRoute(
         path: '/transactions',
         builder: (_, state) => TransactionsScreen(

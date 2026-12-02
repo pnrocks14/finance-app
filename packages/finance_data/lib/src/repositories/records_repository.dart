@@ -78,6 +78,33 @@ final class SmsPreview {
   final String? accountId;
 }
 
+/// What reading bank SMS did.
+final class SmsImportOutcome {
+  const SmsImportOutcome({
+    required this.added,
+    required this.joined,
+    required this.alreadyHere,
+    required this.ignored,
+    required this.toReview,
+  });
+
+  /// New transactions.
+  final int added;
+
+  /// Messages joined to a payment a statement or earlier SMS had.
+  final int joined;
+
+  /// Messages read before.
+  final int alreadyHere;
+
+  /// Messages that weren't bank transactions (OTPs, offers, other senders),
+  /// dropped without being stored.
+  final int ignored;
+
+  /// New transactions waiting in the inbox as possible repeats.
+  final int toReview;
+}
+
 /// The record inbox: imported rows waiting for review, imports and whether
 /// their money adds up, and questions about records that may be missing.
 /// Every action is written to the append-only record history. Nothing here
@@ -421,7 +448,11 @@ class RecordsRepository {
 
   /// Reads a pasted bank SMS without saving anything. Null when it isn't a
   /// transaction message.
-  Future<SmsPreview?> previewSms(String body, {String sender = ''}) async {
+  Future<SmsPreview?> previewSms(
+    String body, {
+    String sender = '',
+    DateTime? receivedAt,
+  }) async {
     final sms = parseTransactionSms(sender, body);
     if (sms == null) return null;
     final already = await (_db.select(
@@ -441,8 +472,17 @@ class RecordsRepository {
                   ))
                 a,
           ];
-    final accountId = matches.length == 1 ? matches.single.id : null;
-    final date = sms.date ?? LocalDate.ofInstant(_clock().toUtc());
+    final byBank = [
+      for (final a in accounts)
+        if (!a.isArchived && a.institution == sms.institution) a,
+    ];
+    final accountId = matches.length == 1
+        ? matches.single.id
+        : matches.isEmpty && byBank.length == 1
+        ? byBank.single.id
+        : null;
+    final date =
+        sms.date ?? LocalDate.ofInstant(receivedAt ?? _clock().toUtc());
     final sameAs = sms.upiRef == null
         ? null
         : await findByUpiRef(
@@ -485,9 +525,130 @@ class RecordsRepository {
       throw ArgumentError.value('SMS', 'body', 'Not a transaction message');
     }
     if (preview.alreadyAdded) return null;
+    final (id, _) = await _storeSms(
+      preview,
+      body: body,
+      sender: sender,
+      accountId: accountId,
+      receivedAt: _clock().toUtc(),
+      checked: true,
+    );
+    return id;
+  });
+
+  /// Reads bank messages the phone handed over (phase 5): each one from a
+  /// bank sender that is a transaction joins the payment with its UPI
+  /// reference or becomes a new transaction. A new one that may repeat
+  /// something you have waits in the inbox. Other messages are dropped
+  /// without being stored. Safe to run again over the same messages.
+  Future<SmsImportOutcome> importSms(
+    List<SmsMessage> messages, {
+    ImportKind kind = ImportKind.smsBackfill,
+  }) => _db.transaction(() async {
+    final now = _clock().toUtc();
+    final batchId = newId();
+    await _db
+        .into(_db.importBatches)
+        .insert(
+          ImportBatchesCompanion.insert(
+            id: batchId,
+            createdAt: now,
+            updatedAt: now,
+            kind: kind,
+            status: ImportStatus.running,
+            adapter: const Value('sms'),
+          ),
+        );
+    var added = 0, joined = 0, already = 0, ignored = 0, toReview = 0;
+    final batchIds = <String>{};
+    final sorted = [...messages]
+      ..sort((a, b) => a.receivedAt.compareTo(b.receivedAt));
+    LocalDate? from, to;
+    for (final m in sorted) {
+      if (institutionForSender(m.sender) == null) {
+        ignored++;
+        continue;
+      }
+      final preview = await previewSms(
+        m.body,
+        sender: m.sender,
+        receivedAt: m.receivedAt,
+      );
+      if (preview == null) {
+        ignored++;
+        continue;
+      }
+      if (preview.alreadyAdded) {
+        already++;
+        continue;
+      }
+      final (id, pending) = await _storeSms(
+        preview,
+        body: m.body,
+        sender: m.sender,
+        accountId: preview.accountId,
+        receivedAt: m.receivedAt,
+        checked: false,
+        batchId: batchId,
+        batchIds: batchIds,
+      );
+      if (preview.sameAs != null) {
+        joined++;
+      } else {
+        added++;
+        batchIds.add(id);
+      }
+      if (pending) toReview++;
+      final day = preview.sms.date ?? LocalDate.ofInstant(m.receivedAt);
+      if (from == null || day.isBefore(from)) from = day;
+      if (to == null || day.isAfter(to)) to = day;
+    }
+    if (from != null && to != null) {
+      final a = from.addDays(-StatementImporter.transferSearchDays);
+      final b = to.addDays(StatementImporter.transferSearchDays);
+      await markTransfers(_db, a, b, now);
+      await CategoryService(_db, clock: _clock).recategorize(from: a, to: b);
+    }
+    await (_db.update(
+      _db.importBatches,
+    )..where((b) => b.id.equals(batchId))).write(
+      ImportBatchesCompanion(
+        status: const Value(ImportStatus.completed),
+        periodFrom: Value(from),
+        periodTo: Value(to),
+        parsedCount: Value(added + joined + already),
+        duplicateCount: Value(already),
+        matchedCount: Value(joined),
+        createdCount: Value(added),
+        updatedAt: Value(now),
+      ),
+    );
+    return SmsImportOutcome(
+      added: added,
+      joined: joined,
+      alreadyHere: already,
+      ignored: ignored,
+      toReview: toReview,
+    );
+  });
+
+  /// Saves one SMS as evidence and joins or creates its transaction.
+  /// [checked] is true when you looked at it first (a paste); otherwise a
+  /// new transaction that may repeat another waits in the inbox. Returns
+  /// the transaction id and whether it was left pending.
+  Future<(String, bool)> _storeSms(
+    SmsPreview preview, {
+    required String body,
+    required String sender,
+    required String? accountId,
+    required DateTime receivedAt,
+    required bool checked,
+    String? batchId,
+    Set<String> batchIds = const {},
+  }) async {
     final sms = preview.sms;
     final now = _clock().toUtc();
-    final date = sms.date ?? LocalDate.ofInstant(now);
+    final date = sms.date ?? LocalDate.ofInstant(receivedAt);
     final recordId = newId();
     await _db
         .into(_db.sourceRecords)
@@ -497,21 +658,24 @@ class RecordsRepository {
             createdAt: now,
             updatedAt: now,
             kind: SourceKind.sms,
+            batchId: Value(batchId),
             dedupeHash: smsHash(body),
             parseStatus: ParseStatus.parsed,
             parsed: Value(sms.toJson()),
             rawText: Value(body),
             sender: Value(sender.isEmpty ? null : sender),
-            receivedAt: now,
+            receivedAt: receivedAt,
           ),
         );
     final String txId;
+    var pending = false;
     if (preview.sameAs case final same?) {
       txId = same.id;
       await _write(
         same,
         TransactionsCompanion(
           vpa: Value(same.vpa ?? sms.vpa),
+          accountId: Value(same.accountId ?? accountId),
           reconciliationStatus: const Value(ReconciliationStatus.matched),
         ),
       );
@@ -536,7 +700,10 @@ class RecordsRepository {
               accountId: Value(accountId),
               direction: sms.direction,
               amountPaise: sms.amount.value,
-              occurredAt: date.startInstant,
+              // The time the message arrived, when it is that day.
+              occurredAt: LocalDate.ofInstant(receivedAt) == date
+                  ? receivedAt
+                  : date.startInstant,
               localDate: date,
               channel: sms.channel,
               counterpartyName: Value(
@@ -555,6 +722,18 @@ class RecordsRepository {
               reconciliationStatus: ReconciliationStatus.single,
             ),
           );
+      if (!checked) {
+        pending = await flagForReview(
+          _db,
+          id: txId,
+          accountId: accountId,
+          direction: sms.direction,
+          amount: sms.amount,
+          date: date,
+          upiRef: sms.upiRef,
+          batchIds: batchIds,
+        );
+      }
     }
     await _db
         .into(_db.transactionSources)
@@ -568,10 +747,12 @@ class RecordsRepository {
             kind: SourceKind.sms,
           ),
         );
-    await _event(RecordAction.confirmed, txId, detail: {'from': 'sms'});
-    await _afterConfirm([await _get(txId)]);
-    return txId;
-  });
+    if (checked) {
+      await _event(RecordAction.confirmed, txId, detail: {'from': 'sms'});
+      await _afterConfirm([await _get(txId)]);
+    }
+    return (txId, pending);
+  }
 
   Future<void> _setState(
     Iterable<String> ids,

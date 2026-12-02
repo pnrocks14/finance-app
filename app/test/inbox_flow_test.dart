@@ -1,4 +1,5 @@
 import 'package:finance_app/app/providers.dart';
+import 'package:finance_app/features/sms/sms_reader.dart';
 import 'package:finance_core/finance_core.dart';
 import 'package:finance_data/finance_data.dart';
 import 'package:flutter/material.dart';
@@ -25,10 +26,11 @@ final _now = DateTime.utc(2026, 10, 18, 6);
 Future<ProviderContainer> _open(
   WidgetTester tester, {
   Future<void> Function(FinanceDatabase db, String account)? before,
+  SmsSource? sms,
 }) async {
   final store = MemorySecretStore();
   await PinLock(store, iterations: 1000).setPin('4826');
-  final container = testContainer(store, now: _now);
+  final container = testContainer(store, now: _now, sms: sms);
   addTearDown(container.dispose);
   final db = await container.read(databaseProvider.future);
   final account = await AccountsRepository(db).create(
@@ -147,5 +149,81 @@ void main() {
         .where((t) => t.amountPaise == 2000)
         .single;
     expect(added.vpa, 'teastall@ybl');
+  });
+
+  testWidgets('turn on SMS reading: bank messages join or add payments', (
+    tester,
+  ) async {
+    final at = DateTime.utc(2026, 10, 6, 9);
+    final sms = FakeSmsSource(
+      messages: [
+        SmsMessage(
+          sender: 'JD-KOTAKB-S',
+          body:
+              'Sent Rs.450.00 from Kotak Bank AC X1234 to swiggy@ybl on '
+              '01-10-26.UPI Ref 412233445566. Not you, '
+              'https://kotak.com/KBANKT/Fraud',
+          receivedAt: at,
+        ),
+        SmsMessage(sender: 'JD-KOTAKB-S', body: _teaSms, receivedAt: at),
+      ],
+    );
+    final container = await _open(tester, sms: sms);
+    await tester.tap(find.byTooltip('Inbox, 3 waiting'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add payments from bank SMS automatically'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Personal chats, OTPs'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Allow SMS access'),
+      200,
+      scrollable: _list,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Allow SMS access'));
+    await tester.pumpAndSettle();
+    expect(find.text('Read up to 6 Oct 2026.'), findsOneWidget);
+    expect(
+      find.text(
+        '1 added, 1 joined to payments you had, 0 waiting in your inbox.',
+      ),
+      findsOneWidget,
+    );
+    // Six months back on the first read.
+    expect(sms.reads.single, _now.subtract(const Duration(days: 180)));
+    final tea = (await _counted(container))
+        .where((t) => t.amountPaise == 2000)
+        .single;
+    expect(tea.vpa, 'teastall@ybl');
+
+    // The next check starts where the last one ended, and adds nothing new.
+    await tester.scrollUntilVisible(
+      find.text('Check now'),
+      200,
+      scrollable: _list,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Check now'));
+    await tester.pumpAndSettle();
+    expect(sms.reads.last, at);
+    expect(find.textContaining('0 added'), findsOneWidget);
+  });
+
+  testWidgets('refusing SMS access leaves paste as the way in', (tester) async {
+    await _open(tester, sms: FakeSmsSource(allows: false));
+    await tester.tap(find.byTooltip('Inbox, 3 waiting'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set up'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Allow SMS access'),
+      200,
+      scrollable: _list,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Allow SMS access'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SMS access was not allowed'), findsOneWidget);
+    expect(find.text('Allow SMS access'), findsOneWidget);
   });
 }

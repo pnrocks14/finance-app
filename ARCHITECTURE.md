@@ -162,7 +162,14 @@ and ignores promotional (`-P`) senders, OTPs, requests, reminders, offers,
 declines, mandates and failed payments (unless refunded). Bold or italic
 Unicode letters some banks use are read as plain text.
 
-### Reconcile with SMS (phase 5; pasting one is built, see Record inbox)
+### Reconcile with SMS (phase 5, built)
+
+ADR 0013. `MainActivity` exposes the `finance/sms` channel
+(`hasPermission`, `requestPermission`, `readBankMessages`), filtering to
+bank sender ids in Kotlin. `SmsReadingController` reads from the newest
+message seen (or 180 days back) when the unlocked app opens or resumes,
+and `RecordsRepository.importSms` stores, joins or flags each one. The
+original design sketch:
 
 ```
 SMS inbox ─▶ per-sender templates ─▶ source_records (deduped by hash)

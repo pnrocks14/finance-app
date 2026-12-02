@@ -374,3 +374,18 @@ ParsedSms? parseTransactionSms(String sender, String body) {
     isCreditCard: isCreditCard,
   );
 }
+
+/// One message as the phone's SMS inbox hands it over.
+final class SmsMessage {
+  const SmsMessage({
+    required this.sender,
+    required this.body,
+    required this.receivedAt,
+  });
+
+  final String sender;
+  final String body;
+
+  /// UTC.
+  final DateTime receivedAt;
+}

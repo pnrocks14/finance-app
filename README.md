@@ -6,7 +6,7 @@ up and categorised on the device, and turn into clear pictures of where the mont
 went. There is no server. AI is used only when you tap a button, and nothing it
 suggests changes your data until you approve it.
 
-Status: **Phase 6b** (record inbox). Phase 1 built the scaffold, the encrypted
+Status: **Phase 5** (reading bank SMS), after 6a and 6b. Phase 1 built the scaffold, the encrypted
 database, the app lock (PIN plus fingerprint), the design system and a style sheet
 screen. Phase 2 adds CSV statement import with presets for HDFC, ICICI, SBI, Axis
 and Kotak (checked against a real Kotak export), a column mapper for other banks,
@@ -32,7 +32,9 @@ inbox: each statement is checked (opening + money in − money out =
 closing), rows that may repeat one you have or sit where the balance
 breaks wait for you before they count, imports can be undone, the app asks
 about gaps and regular payments it hasn't seen, and you can paste a bank
-SMS to add a payment (ADR 0012). Reading SMS automatically and AI arrive
+SMS to add a payment (ADR 0012). Phase 5 reads bank SMS on the phone once
+you allow it: only messages from bank senders, joined to statement rows by
+UPI reference, checked each time the app opens (ADR 0013). AI arrives
 next. The plan lives in
 [the plan doc](https://claude.ai/code/artifact/d641d641-c3c2-44a0-8234-2bcf6671e465).
 
