@@ -233,10 +233,11 @@ user taps "Ask AI" ─▶ build minimal, redacted context ─▶ provider adapte
   has a "see why" that shows the numbers behind it.
 - Material 3 is used on Android. `UiStyle` leaves room for Cupertino on iOS later.
 
-### Screens (phase 4 and 4b)
+### Screens (phase 4, 4b and 6a)
 
 Five tabs along the bottom (`AppShell`, a go_router `StatefulShellRoute`, so
-each tab keeps its place): Home, Records, Budgets, Accounts and Categories.
+each tab keeps its place): Home, Records, Budgets, Accounts and Goals.
+Categories open from home's "More" menu (`/categories`).
 Sheets open on the root navigator so they cover the tab bar.
 
 - **Home** is the analytics dashboard for an IST week (Monday first), month
@@ -272,10 +273,55 @@ Sheets open on the root navigator so they cover the tab bar.
   own (name, fixed or flexible, icon, colour), edit any, set a budget, or
   remove one you added: its transactions go back to "Needs a category" and
   its rules and budget go too. Built-in ones can't be removed.
+- **Goals** (`/goals`, phase 6a) show the monthly room for goals, each
+  goal's status in words, and advice. A goal (`/goals/:id`) shows "Can I
+  make it?", ways to close a gap, a what-if sheet, the saved plan against
+  what's set aside (`GoalTrack`), and its history. `/goals/new` and
+  `/goals/:id/edit` preview the result as you type; `/goals/numbers` shows
+  every figure and takes your income, reserve and other commitments. See
+  "Goal planning" below.
 - **Sort** (`/sort`) is the labelling queue: one transaction at a time, with
   the guess if there is one, "Always for <payee>", and skip.
 - **Appearance** (home's toolbar) picks light, dark or same as phone; the
   choice is kept in `SecretStore` so no extra storage plugin is needed.
+
+### Goal planning (phase 6a, built), fully on device
+
+Deterministic maths in `finance_core/lib/src/goals`, versioned by
+`goalCalculationVersion`; no AI anywhere in it (ADR 0011).
+
+1. **Profile** (`buildFinancialProfile`): up to six complete months, ending
+   the month before today or at the newest record. Income is the median, or
+   the 25th percentile when it swings (coefficient of variation over 0.25),
+   or what you entered. Spending splits by category class: fixed is
+   essentials, Loans and EMIs is debt, transfer-class (investments) is
+   already committed, everything else and anything uncategorised is
+   everyday spending. Each is a median, so one-off months don't count.
+   Room for goals = income − all of those − other commitments − reserve,
+   never below zero. Confidence comes from months, freshness and how much
+   is uncategorised.
+2. **Plan** (`planGoals`): months left are whole months to the deadline
+   (at least one while it's in the future); need = remaining ÷ months,
+   rounded up to the paisa. Active goals take room by priority, deadline,
+   then age, each up to its need, so room handed out never exceeds the
+   room there is. Ratio ≥ 1 is on course, ≥ 0.75 needs a small change,
+   below that out of reach. Gaps get budget levers: up to three flexible
+   categories, at most 30% each and never below the category's floor.
+3. **What-if** (`previewWhatIf`) re-plans with a changed date, amount,
+   extra saving or income and changes nothing until "Use this plan".
+4. **Progress** (`progressOf`) compares money set aside with the latest
+   saved plan: start amount plus one monthly target per whole month.
+5. **Advice** (`adviseGoals`): versioned rules (goals compete, behind plan,
+   short, milestone, spending rose, income fell, thin data). Each has the
+   facts behind it and a key; dismissing hides that key, snoozing hides it
+   for a week, and new facts make a new key.
+
+Storage (schema v4): `goals` gains priority, kind and note;
+`goal_contributions` is the ledger of money set aside (a note in the app:
+nothing moves), and `goals.saved_paise` is its sum, kept in step by
+`GoalsRepository`; `goal_plans` keeps every plan version with its reason,
+calculation version and the figures it assumed; `goal_advice_states` holds
+dismissals; `user_profiles` gains the reserve and other commitments.
 
 ## App lock
 

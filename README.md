@@ -6,7 +6,7 @@ up and categorised on the device, and turn into clear pictures of where the mont
 went. There is no server. AI is used only when you tap a button, and nothing it
 suggests changes your data until you approve it.
 
-Status: **Phase 4b** (analytics dashboard). Phase 1 built the scaffold, the encrypted
+Status: **Phase 6a** (goal planner). Phase 1 built the scaffold, the encrypted
 database, the app lock (PIN plus fingerprint), the design system and a style sheet
 screen. Phase 2 adds CSV statement import with presets for HDFC, ICICI, SBI, Axis
 and Kotak (checked against a real Kotak export), a column mapper for other banks,
@@ -24,7 +24,10 @@ or year; money in, out and the difference; per-category bars with
 percentages; a trend line; a day-by-day calendar; balances and budgets) and
 adds tabs for records, budgets, accounts and categories, adding spends,
 income and transfers by hand with a calculator keypad, your own categories,
-monthly budgets and a saved dark mode. Reading SMS, goals and AI arrive
+monthly budgets and a saved dark mode. Phase 6a adds goals: whether each
+goal fits the money you have room to save each month, what to set aside,
+progress against a saved plan, what-ifs and rule-based advice, all worked
+out on the phone with no AI (see ADR 0011). Reading SMS and AI arrive
 next. The plan lives in
 [the plan doc](https://claude.ai/code/artifact/d641d641-c3c2-44a0-8234-2bcf6671e465).
 

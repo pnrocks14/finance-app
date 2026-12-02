@@ -95,6 +95,29 @@ class $UserProfilesTable extends UserProfiles
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _goalReservePaiseMeta = const VerificationMeta(
+    'goalReservePaise',
+  );
+  @override
+  late final GeneratedColumn<int> goalReservePaise = GeneratedColumn<int>(
+    'goal_reserve_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _otherCommitmentsPaiseMeta =
+      const VerificationMeta('otherCommitmentsPaise');
+  @override
+  late final GeneratedColumn<int> otherCommitmentsPaise = GeneratedColumn<int>(
+    'other_commitments_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -105,6 +128,8 @@ class $UserProfilesTable extends UserProfiles
     occupation,
     incomeBracket,
     monthlyNetIncomePaise,
+    goalReservePaise,
+    otherCommitmentsPaise,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -175,6 +200,24 @@ class $UserProfilesTable extends UserProfiles
         ),
       );
     }
+    if (data.containsKey('goal_reserve_paise')) {
+      context.handle(
+        _goalReservePaiseMeta,
+        goalReservePaise.isAcceptableOrUnknown(
+          data['goal_reserve_paise']!,
+          _goalReservePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('other_commitments_paise')) {
+      context.handle(
+        _otherCommitmentsPaiseMeta,
+        otherCommitmentsPaise.isAcceptableOrUnknown(
+          data['other_commitments_paise']!,
+          _otherCommitmentsPaiseMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -216,6 +259,14 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.int,
         data['${effectivePrefix}monthly_net_income_paise'],
       ),
+      goalReservePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}goal_reserve_paise'],
+      )!,
+      otherCommitmentsPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}other_commitments_paise'],
+      )!,
     );
   }
 
@@ -239,6 +290,12 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final String? occupation;
   final String? incomeBracket;
   final int? monthlyNetIncomePaise;
+
+  /// Kept back each month for emergencies before goals get money.
+  final int goalReservePaise;
+
+  /// Monthly commitments not in your records, e.g. an EMI from another bank.
+  final int otherCommitmentsPaise;
   const UserProfile({
     required this.id,
     required this.createdAt,
@@ -248,6 +305,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     this.occupation,
     this.incomeBracket,
     this.monthlyNetIncomePaise,
+    required this.goalReservePaise,
+    required this.otherCommitmentsPaise,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -268,6 +327,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     if (!nullToAbsent || monthlyNetIncomePaise != null) {
       map['monthly_net_income_paise'] = Variable<int>(monthlyNetIncomePaise);
     }
+    map['goal_reserve_paise'] = Variable<int>(goalReservePaise);
+    map['other_commitments_paise'] = Variable<int>(otherCommitmentsPaise);
     return map;
   }
 
@@ -289,6 +350,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       monthlyNetIncomePaise: monthlyNetIncomePaise == null && nullToAbsent
           ? const Value.absent()
           : Value(monthlyNetIncomePaise),
+      goalReservePaise: Value(goalReservePaise),
+      otherCommitmentsPaise: Value(otherCommitmentsPaise),
     );
   }
 
@@ -308,6 +371,10 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       monthlyNetIncomePaise: serializer.fromJson<int?>(
         json['monthlyNetIncomePaise'],
       ),
+      goalReservePaise: serializer.fromJson<int>(json['goalReservePaise']),
+      otherCommitmentsPaise: serializer.fromJson<int>(
+        json['otherCommitmentsPaise'],
+      ),
     );
   }
   @override
@@ -322,6 +389,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'occupation': serializer.toJson<String?>(occupation),
       'incomeBracket': serializer.toJson<String?>(incomeBracket),
       'monthlyNetIncomePaise': serializer.toJson<int?>(monthlyNetIncomePaise),
+      'goalReservePaise': serializer.toJson<int>(goalReservePaise),
+      'otherCommitmentsPaise': serializer.toJson<int>(otherCommitmentsPaise),
     };
   }
 
@@ -334,6 +403,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     Value<String?> occupation = const Value.absent(),
     Value<String?> incomeBracket = const Value.absent(),
     Value<int?> monthlyNetIncomePaise = const Value.absent(),
+    int? goalReservePaise,
+    int? otherCommitmentsPaise,
   }) => UserProfile(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -347,6 +418,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     monthlyNetIncomePaise: monthlyNetIncomePaise.present
         ? monthlyNetIncomePaise.value
         : this.monthlyNetIncomePaise,
+    goalReservePaise: goalReservePaise ?? this.goalReservePaise,
+    otherCommitmentsPaise: otherCommitmentsPaise ?? this.otherCommitmentsPaise,
   );
   UserProfile copyWithCompanion(UserProfilesCompanion data) {
     return UserProfile(
@@ -364,6 +437,12 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       monthlyNetIncomePaise: data.monthlyNetIncomePaise.present
           ? data.monthlyNetIncomePaise.value
           : this.monthlyNetIncomePaise,
+      goalReservePaise: data.goalReservePaise.present
+          ? data.goalReservePaise.value
+          : this.goalReservePaise,
+      otherCommitmentsPaise: data.otherCommitmentsPaise.present
+          ? data.otherCommitmentsPaise.value
+          : this.otherCommitmentsPaise,
     );
   }
 
@@ -377,7 +456,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('birthYear: $birthYear, ')
           ..write('occupation: $occupation, ')
           ..write('incomeBracket: $incomeBracket, ')
-          ..write('monthlyNetIncomePaise: $monthlyNetIncomePaise')
+          ..write('monthlyNetIncomePaise: $monthlyNetIncomePaise, ')
+          ..write('goalReservePaise: $goalReservePaise, ')
+          ..write('otherCommitmentsPaise: $otherCommitmentsPaise')
           ..write(')'))
         .toString();
   }
@@ -392,6 +473,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     occupation,
     incomeBracket,
     monthlyNetIncomePaise,
+    goalReservePaise,
+    otherCommitmentsPaise,
   );
   @override
   bool operator ==(Object other) =>
@@ -404,7 +487,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.birthYear == this.birthYear &&
           other.occupation == this.occupation &&
           other.incomeBracket == this.incomeBracket &&
-          other.monthlyNetIncomePaise == this.monthlyNetIncomePaise);
+          other.monthlyNetIncomePaise == this.monthlyNetIncomePaise &&
+          other.goalReservePaise == this.goalReservePaise &&
+          other.otherCommitmentsPaise == this.otherCommitmentsPaise);
 }
 
 class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
@@ -416,6 +501,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<String?> occupation;
   final Value<String?> incomeBracket;
   final Value<int?> monthlyNetIncomePaise;
+  final Value<int> goalReservePaise;
+  final Value<int> otherCommitmentsPaise;
   final Value<int> rowid;
   const UserProfilesCompanion({
     this.id = const Value.absent(),
@@ -426,6 +513,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.occupation = const Value.absent(),
     this.incomeBracket = const Value.absent(),
     this.monthlyNetIncomePaise = const Value.absent(),
+    this.goalReservePaise = const Value.absent(),
+    this.otherCommitmentsPaise = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserProfilesCompanion.insert({
@@ -437,6 +526,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.occupation = const Value.absent(),
     this.incomeBracket = const Value.absent(),
     this.monthlyNetIncomePaise = const Value.absent(),
+    this.goalReservePaise = const Value.absent(),
+    this.otherCommitmentsPaise = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -450,6 +541,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<String>? occupation,
     Expression<String>? incomeBracket,
     Expression<int>? monthlyNetIncomePaise,
+    Expression<int>? goalReservePaise,
+    Expression<int>? otherCommitmentsPaise,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -462,6 +555,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (incomeBracket != null) 'income_bracket': incomeBracket,
       if (monthlyNetIncomePaise != null)
         'monthly_net_income_paise': monthlyNetIncomePaise,
+      if (goalReservePaise != null) 'goal_reserve_paise': goalReservePaise,
+      if (otherCommitmentsPaise != null)
+        'other_commitments_paise': otherCommitmentsPaise,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -475,6 +571,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<String?>? occupation,
     Value<String?>? incomeBracket,
     Value<int?>? monthlyNetIncomePaise,
+    Value<int>? goalReservePaise,
+    Value<int>? otherCommitmentsPaise,
     Value<int>? rowid,
   }) {
     return UserProfilesCompanion(
@@ -487,6 +585,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       incomeBracket: incomeBracket ?? this.incomeBracket,
       monthlyNetIncomePaise:
           monthlyNetIncomePaise ?? this.monthlyNetIncomePaise,
+      goalReservePaise: goalReservePaise ?? this.goalReservePaise,
+      otherCommitmentsPaise:
+          otherCommitmentsPaise ?? this.otherCommitmentsPaise,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -520,6 +621,14 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
         monthlyNetIncomePaise.value,
       );
     }
+    if (goalReservePaise.present) {
+      map['goal_reserve_paise'] = Variable<int>(goalReservePaise.value);
+    }
+    if (otherCommitmentsPaise.present) {
+      map['other_commitments_paise'] = Variable<int>(
+        otherCommitmentsPaise.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -537,6 +646,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('occupation: $occupation, ')
           ..write('incomeBracket: $incomeBracket, ')
           ..write('monthlyNetIncomePaise: $monthlyNetIncomePaise, ')
+          ..write('goalReservePaise: $goalReservePaise, ')
+          ..write('otherCommitmentsPaise: $otherCommitmentsPaise, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8344,6 +8455,37 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<GoalStatus>($GoalsTable.$converterstatus);
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<GoalKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('other'),
+      ).withConverter<GoalKind>($GoalsTable.$converterkind);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8356,6 +8498,9 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
     deadline,
     fundingRule,
     status,
+    priority,
+    kind,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8421,6 +8566,18 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
         savedPaise.isAcceptableOrUnknown(data['saved_paise']!, _savedPaiseMeta),
       );
     }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -8476,6 +8633,20 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
           data['${effectivePrefix}status'],
         )!,
       ),
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
+      kind: $GoalsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -8492,6 +8663,8 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, Goal> {
       NullAwareTypeConverter.wrap($converterfundingRule);
   static TypeConverter<GoalStatus, String> $converterstatus =
       const WireEnumConverter(GoalStatus.values);
+  static TypeConverter<GoalKind, String> $converterkind =
+      const WireEnumConverter(GoalKind.values);
 }
 
 class Goal extends DataClass implements Insertable<Goal> {
@@ -8512,6 +8685,11 @@ class Goal extends DataClass implements Insertable<Goal> {
   /// How money reaches this goal, e.g. a fixed monthly amount.
   final Map<String, Object?>? fundingRule;
   final GoalStatus status;
+
+  /// 1 is high, 2 medium, 3 low. Higher-priority goals get room first.
+  final int priority;
+  final GoalKind kind;
+  final String? note;
   const Goal({
     required this.id,
     required this.createdAt,
@@ -8523,6 +8701,9 @@ class Goal extends DataClass implements Insertable<Goal> {
     required this.deadline,
     this.fundingRule,
     required this.status,
+    required this.priority,
+    required this.kind,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8549,6 +8730,13 @@ class Goal extends DataClass implements Insertable<Goal> {
         $GoalsTable.$converterstatus.toSql(status),
       );
     }
+    map['priority'] = Variable<int>(priority);
+    {
+      map['kind'] = Variable<String>($GoalsTable.$converterkind.toSql(kind));
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
@@ -8566,6 +8754,9 @@ class Goal extends DataClass implements Insertable<Goal> {
           ? const Value.absent()
           : Value(fundingRule),
       status: Value(status),
+      priority: Value(priority),
+      kind: Value(kind),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -8587,6 +8778,9 @@ class Goal extends DataClass implements Insertable<Goal> {
         json['fundingRule'],
       ),
       status: serializer.fromJson<GoalStatus>(json['status']),
+      priority: serializer.fromJson<int>(json['priority']),
+      kind: serializer.fromJson<GoalKind>(json['kind']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -8603,6 +8797,9 @@ class Goal extends DataClass implements Insertable<Goal> {
       'deadline': serializer.toJson<LocalDate>(deadline),
       'fundingRule': serializer.toJson<Map<String, Object?>?>(fundingRule),
       'status': serializer.toJson<GoalStatus>(status),
+      'priority': serializer.toJson<int>(priority),
+      'kind': serializer.toJson<GoalKind>(kind),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -8617,6 +8814,9 @@ class Goal extends DataClass implements Insertable<Goal> {
     LocalDate? deadline,
     Value<Map<String, Object?>?> fundingRule = const Value.absent(),
     GoalStatus? status,
+    int? priority,
+    GoalKind? kind,
+    Value<String?> note = const Value.absent(),
   }) => Goal(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -8628,6 +8828,9 @@ class Goal extends DataClass implements Insertable<Goal> {
     deadline: deadline ?? this.deadline,
     fundingRule: fundingRule.present ? fundingRule.value : this.fundingRule,
     status: status ?? this.status,
+    priority: priority ?? this.priority,
+    kind: kind ?? this.kind,
+    note: note.present ? note.value : this.note,
   );
   Goal copyWithCompanion(GoalsCompanion data) {
     return Goal(
@@ -8647,6 +8850,9 @@ class Goal extends DataClass implements Insertable<Goal> {
           ? data.fundingRule.value
           : this.fundingRule,
       status: data.status.present ? data.status.value : this.status,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -8662,7 +8868,10 @@ class Goal extends DataClass implements Insertable<Goal> {
           ..write('savedPaise: $savedPaise, ')
           ..write('deadline: $deadline, ')
           ..write('fundingRule: $fundingRule, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('priority: $priority, ')
+          ..write('kind: $kind, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -8679,6 +8888,9 @@ class Goal extends DataClass implements Insertable<Goal> {
     deadline,
     fundingRule,
     status,
+    priority,
+    kind,
+    note,
   );
   @override
   bool operator ==(Object other) =>
@@ -8693,7 +8905,10 @@ class Goal extends DataClass implements Insertable<Goal> {
           other.savedPaise == this.savedPaise &&
           other.deadline == this.deadline &&
           other.fundingRule == this.fundingRule &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.priority == this.priority &&
+          other.kind == this.kind &&
+          other.note == this.note);
 }
 
 class GoalsCompanion extends UpdateCompanion<Goal> {
@@ -8707,6 +8922,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
   final Value<LocalDate> deadline;
   final Value<Map<String, Object?>?> fundingRule;
   final Value<GoalStatus> status;
+  final Value<int> priority;
+  final Value<GoalKind> kind;
+  final Value<String?> note;
   final Value<int> rowid;
   const GoalsCompanion({
     this.id = const Value.absent(),
@@ -8719,6 +8937,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     this.deadline = const Value.absent(),
     this.fundingRule = const Value.absent(),
     this.status = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GoalsCompanion.insert({
@@ -8732,6 +8953,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     required LocalDate deadline,
     this.fundingRule = const Value.absent(),
     required GoalStatus status,
+    this.priority = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -8751,6 +8975,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Expression<String>? deadline,
     Expression<String>? fundingRule,
     Expression<String>? status,
+    Expression<int>? priority,
+    Expression<String>? kind,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8764,6 +8991,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       if (deadline != null) 'deadline': deadline,
       if (fundingRule != null) 'funding_rule': fundingRule,
       if (status != null) 'status': status,
+      if (priority != null) 'priority': priority,
+      if (kind != null) 'kind': kind,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8779,6 +9009,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
     Value<LocalDate>? deadline,
     Value<Map<String, Object?>?>? fundingRule,
     Value<GoalStatus>? status,
+    Value<int>? priority,
+    Value<GoalKind>? kind,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
     return GoalsCompanion(
@@ -8792,6 +9025,9 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
       deadline: deadline ?? this.deadline,
       fundingRule: fundingRule ?? this.fundingRule,
       status: status ?? this.status,
+      priority: priority ?? this.priority,
+      kind: kind ?? this.kind,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8835,6 +9071,17 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
         $GoalsTable.$converterstatus.toSql(status.value),
       );
     }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $GoalsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8854,6 +9101,1888 @@ class GoalsCompanion extends UpdateCompanion<Goal> {
           ..write('deadline: $deadline, ')
           ..write('fundingRule: $fundingRule, ')
           ..write('status: $status, ')
+          ..write('priority: $priority, ')
+          ..write('kind: $kind, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GoalContributionsTable extends GoalContributions
+    with TableInfo<$GoalContributionsTable, GoalContribution> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoalContributionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES goals (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($GoalContributionsTable.$converterdate);
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    check: () => BooleanExpressionOperators(amountPaise.equals(0)).not(),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    version,
+    goalId,
+    date,
+    amountPaise,
+    note,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_contributions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalContribution> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GoalContribution map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalContribution(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      date: $GoalContributionsTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
+  }
+
+  @override
+  $GoalContributionsTable createAlias(String alias) {
+    return $GoalContributionsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<LocalDate, String> $converterdate =
+      const LocalDateConverter();
+}
+
+class GoalContribution extends DataClass
+    implements Insertable<GoalContribution> {
+  /// UUID v7, created with `newId()`.
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Starts at 1 and goes up by one on every change. AI proposals record the
+  /// versions they were based on, so a proposal made against an older version
+  /// is marked stale instead of being applied.
+  final int version;
+  final String goalId;
+  final LocalDate date;
+  final int amountPaise;
+  final String? note;
+  const GoalContribution({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    required this.goalId,
+    required this.date,
+    required this.amountPaise,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['version'] = Variable<int>(version);
+    map['goal_id'] = Variable<String>(goalId);
+    {
+      map['date'] = Variable<String>(
+        $GoalContributionsTable.$converterdate.toSql(date),
+      );
+    }
+    map['amount_paise'] = Variable<int>(amountPaise);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  GoalContributionsCompanion toCompanion(bool nullToAbsent) {
+    return GoalContributionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      goalId: Value(goalId),
+      date: Value(date),
+      amountPaise: Value(amountPaise),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory GoalContribution.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalContribution(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      goalId: serializer.fromJson<String>(json['goalId']),
+      date: serializer.fromJson<LocalDate>(json['date']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'goalId': serializer.toJson<String>(goalId),
+      'date': serializer.toJson<LocalDate>(date),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  GoalContribution copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? version,
+    String? goalId,
+    LocalDate? date,
+    int? amountPaise,
+    Value<String?> note = const Value.absent(),
+  }) => GoalContribution(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    goalId: goalId ?? this.goalId,
+    date: date ?? this.date,
+    amountPaise: amountPaise ?? this.amountPaise,
+    note: note.present ? note.value : this.note,
+  );
+  GoalContribution copyWithCompanion(GoalContributionsCompanion data) {
+    return GoalContribution(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      date: data.date.present ? data.date.value : this.date,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalContribution(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('goalId: $goalId, ')
+          ..write('date: $date, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    version,
+    goalId,
+    date,
+    amountPaise,
+    note,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalContribution &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.goalId == this.goalId &&
+          other.date == this.date &&
+          other.amountPaise == this.amountPaise &&
+          other.note == this.note);
+}
+
+class GoalContributionsCompanion extends UpdateCompanion<GoalContribution> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> version;
+  final Value<String> goalId;
+  final Value<LocalDate> date;
+  final Value<int> amountPaise;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const GoalContributionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalContributionsCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.version = const Value.absent(),
+    required String goalId,
+    required LocalDate date,
+    required int amountPaise,
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       goalId = Value(goalId),
+       date = Value(date),
+       amountPaise = Value(amountPaise);
+  static Insertable<GoalContribution> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? version,
+    Expression<String>? goalId,
+    Expression<String>? date,
+    Expression<int>? amountPaise,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (goalId != null) 'goal_id': goalId,
+      if (date != null) 'date': date,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalContributionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? version,
+    Value<String>? goalId,
+    Value<LocalDate>? date,
+    Value<int>? amountPaise,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
+    return GoalContributionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      goalId: goalId ?? this.goalId,
+      date: date ?? this.date,
+      amountPaise: amountPaise ?? this.amountPaise,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $GoalContributionsTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalContributionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('goalId: $goalId, ')
+          ..write('date: $date, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GoalPlansTable extends GoalPlans
+    with TableInfo<$GoalPlansTable, GoalPlan> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoalPlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES goals (id)',
+    ),
+  );
+  static const VerificationMeta _planVersionMeta = const VerificationMeta(
+    'planVersion',
+  );
+  @override
+  late final GeneratedColumn<int> planVersion = GeneratedColumn<int>(
+    'plan_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _calcVersionMeta = const VerificationMeta(
+    'calcVersion',
+  );
+  @override
+  late final GeneratedColumn<int> calcVersion = GeneratedColumn<int>(
+    'calc_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PlanReason, String> reason =
+      GeneratedColumn<String>(
+        'reason',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<PlanReason>($GoalPlansTable.$converterreason);
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> madeOn =
+      GeneratedColumn<String>(
+        'made_on',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($GoalPlansTable.$convertermadeOn);
+  static const VerificationMeta _targetPaiseMeta = const VerificationMeta(
+    'targetPaise',
+  );
+  @override
+  late final GeneratedColumn<int> targetPaise = GeneratedColumn<int>(
+    'target_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> deadline =
+      GeneratedColumn<String>(
+        'deadline',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($GoalPlansTable.$converterdeadline);
+  static const VerificationMeta _startSavedPaiseMeta = const VerificationMeta(
+    'startSavedPaise',
+  );
+  @override
+  late final GeneratedColumn<int> startSavedPaise = GeneratedColumn<int>(
+    'start_saved_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthlyTargetPaiseMeta =
+      const VerificationMeta('monthlyTargetPaise');
+  @override
+  late final GeneratedColumn<int> monthlyTargetPaise = GeneratedColumn<int>(
+    'monthly_target_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Feasibility, String> feasibility =
+      GeneratedColumn<String>(
+        'feasibility',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Feasibility>($GoalPlansTable.$converterfeasibility);
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
+  assumptions = GeneratedColumn<String>(
+    'assumptions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Map<String, Object?>>($GoalPlansTable.$converterassumptions);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    version,
+    goalId,
+    planVersion,
+    calcVersion,
+    reason,
+    madeOn,
+    targetPaise,
+    deadline,
+    startSavedPaise,
+    monthlyTargetPaise,
+    feasibility,
+    assumptions,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalPlan> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('plan_version')) {
+      context.handle(
+        _planVersionMeta,
+        planVersion.isAcceptableOrUnknown(
+          data['plan_version']!,
+          _planVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_planVersionMeta);
+    }
+    if (data.containsKey('calc_version')) {
+      context.handle(
+        _calcVersionMeta,
+        calcVersion.isAcceptableOrUnknown(
+          data['calc_version']!,
+          _calcVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_calcVersionMeta);
+    }
+    if (data.containsKey('target_paise')) {
+      context.handle(
+        _targetPaiseMeta,
+        targetPaise.isAcceptableOrUnknown(
+          data['target_paise']!,
+          _targetPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetPaiseMeta);
+    }
+    if (data.containsKey('start_saved_paise')) {
+      context.handle(
+        _startSavedPaiseMeta,
+        startSavedPaise.isAcceptableOrUnknown(
+          data['start_saved_paise']!,
+          _startSavedPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startSavedPaiseMeta);
+    }
+    if (data.containsKey('monthly_target_paise')) {
+      context.handle(
+        _monthlyTargetPaiseMeta,
+        monthlyTargetPaise.isAcceptableOrUnknown(
+          data['monthly_target_paise']!,
+          _monthlyTargetPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_monthlyTargetPaiseMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {goalId, planVersion},
+  ];
+  @override
+  GoalPlan map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalPlan(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      planVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_version'],
+      )!,
+      calcVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}calc_version'],
+      )!,
+      reason: $GoalPlansTable.$converterreason.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reason'],
+        )!,
+      ),
+      madeOn: $GoalPlansTable.$convertermadeOn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}made_on'],
+        )!,
+      ),
+      targetPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_paise'],
+      )!,
+      deadline: $GoalPlansTable.$converterdeadline.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}deadline'],
+        )!,
+      ),
+      startSavedPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_saved_paise'],
+      )!,
+      monthlyTargetPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_target_paise'],
+      )!,
+      feasibility: $GoalPlansTable.$converterfeasibility.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}feasibility'],
+        )!,
+      ),
+      assumptions: $GoalPlansTable.$converterassumptions.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}assumptions'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $GoalPlansTable createAlias(String alias) {
+    return $GoalPlansTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<PlanReason, String> $converterreason =
+      const WireEnumConverter(PlanReason.values);
+  static TypeConverter<LocalDate, String> $convertermadeOn =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate, String> $converterdeadline =
+      const LocalDateConverter();
+  static TypeConverter<Feasibility, String> $converterfeasibility =
+      const WireEnumConverter(Feasibility.values);
+  static TypeConverter<Map<String, Object?>, String> $converterassumptions =
+      const JsonMapConverter();
+}
+
+class GoalPlan extends DataClass implements Insertable<GoalPlan> {
+  /// UUID v7, created with `newId()`.
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Starts at 1 and goes up by one on every change. AI proposals record the
+  /// versions they were based on, so a proposal made against an older version
+  /// is marked stale instead of being applied.
+  final int version;
+  final String goalId;
+
+  /// 1, 2, 3… per goal.
+  final int planVersion;
+
+  /// The goal maths version that made it (`goalCalculationVersion`).
+  final int calcVersion;
+  final PlanReason reason;
+  final LocalDate madeOn;
+  final int targetPaise;
+  final LocalDate deadline;
+  final int startSavedPaise;
+  final int monthlyTargetPaise;
+  final Feasibility feasibility;
+
+  /// The figures the plan was based on: income, spending, room, months
+  /// looked at, records up to. Numbers only, no transactions.
+  final Map<String, Object?> assumptions;
+  const GoalPlan({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    required this.goalId,
+    required this.planVersion,
+    required this.calcVersion,
+    required this.reason,
+    required this.madeOn,
+    required this.targetPaise,
+    required this.deadline,
+    required this.startSavedPaise,
+    required this.monthlyTargetPaise,
+    required this.feasibility,
+    required this.assumptions,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['version'] = Variable<int>(version);
+    map['goal_id'] = Variable<String>(goalId);
+    map['plan_version'] = Variable<int>(planVersion);
+    map['calc_version'] = Variable<int>(calcVersion);
+    {
+      map['reason'] = Variable<String>(
+        $GoalPlansTable.$converterreason.toSql(reason),
+      );
+    }
+    {
+      map['made_on'] = Variable<String>(
+        $GoalPlansTable.$convertermadeOn.toSql(madeOn),
+      );
+    }
+    map['target_paise'] = Variable<int>(targetPaise);
+    {
+      map['deadline'] = Variable<String>(
+        $GoalPlansTable.$converterdeadline.toSql(deadline),
+      );
+    }
+    map['start_saved_paise'] = Variable<int>(startSavedPaise);
+    map['monthly_target_paise'] = Variable<int>(monthlyTargetPaise);
+    {
+      map['feasibility'] = Variable<String>(
+        $GoalPlansTable.$converterfeasibility.toSql(feasibility),
+      );
+    }
+    {
+      map['assumptions'] = Variable<String>(
+        $GoalPlansTable.$converterassumptions.toSql(assumptions),
+      );
+    }
+    return map;
+  }
+
+  GoalPlansCompanion toCompanion(bool nullToAbsent) {
+    return GoalPlansCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      goalId: Value(goalId),
+      planVersion: Value(planVersion),
+      calcVersion: Value(calcVersion),
+      reason: Value(reason),
+      madeOn: Value(madeOn),
+      targetPaise: Value(targetPaise),
+      deadline: Value(deadline),
+      startSavedPaise: Value(startSavedPaise),
+      monthlyTargetPaise: Value(monthlyTargetPaise),
+      feasibility: Value(feasibility),
+      assumptions: Value(assumptions),
+    );
+  }
+
+  factory GoalPlan.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalPlan(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      goalId: serializer.fromJson<String>(json['goalId']),
+      planVersion: serializer.fromJson<int>(json['planVersion']),
+      calcVersion: serializer.fromJson<int>(json['calcVersion']),
+      reason: serializer.fromJson<PlanReason>(json['reason']),
+      madeOn: serializer.fromJson<LocalDate>(json['madeOn']),
+      targetPaise: serializer.fromJson<int>(json['targetPaise']),
+      deadline: serializer.fromJson<LocalDate>(json['deadline']),
+      startSavedPaise: serializer.fromJson<int>(json['startSavedPaise']),
+      monthlyTargetPaise: serializer.fromJson<int>(json['monthlyTargetPaise']),
+      feasibility: serializer.fromJson<Feasibility>(json['feasibility']),
+      assumptions: serializer.fromJson<Map<String, Object?>>(
+        json['assumptions'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'goalId': serializer.toJson<String>(goalId),
+      'planVersion': serializer.toJson<int>(planVersion),
+      'calcVersion': serializer.toJson<int>(calcVersion),
+      'reason': serializer.toJson<PlanReason>(reason),
+      'madeOn': serializer.toJson<LocalDate>(madeOn),
+      'targetPaise': serializer.toJson<int>(targetPaise),
+      'deadline': serializer.toJson<LocalDate>(deadline),
+      'startSavedPaise': serializer.toJson<int>(startSavedPaise),
+      'monthlyTargetPaise': serializer.toJson<int>(monthlyTargetPaise),
+      'feasibility': serializer.toJson<Feasibility>(feasibility),
+      'assumptions': serializer.toJson<Map<String, Object?>>(assumptions),
+    };
+  }
+
+  GoalPlan copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? version,
+    String? goalId,
+    int? planVersion,
+    int? calcVersion,
+    PlanReason? reason,
+    LocalDate? madeOn,
+    int? targetPaise,
+    LocalDate? deadline,
+    int? startSavedPaise,
+    int? monthlyTargetPaise,
+    Feasibility? feasibility,
+    Map<String, Object?>? assumptions,
+  }) => GoalPlan(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    goalId: goalId ?? this.goalId,
+    planVersion: planVersion ?? this.planVersion,
+    calcVersion: calcVersion ?? this.calcVersion,
+    reason: reason ?? this.reason,
+    madeOn: madeOn ?? this.madeOn,
+    targetPaise: targetPaise ?? this.targetPaise,
+    deadline: deadline ?? this.deadline,
+    startSavedPaise: startSavedPaise ?? this.startSavedPaise,
+    monthlyTargetPaise: monthlyTargetPaise ?? this.monthlyTargetPaise,
+    feasibility: feasibility ?? this.feasibility,
+    assumptions: assumptions ?? this.assumptions,
+  );
+  GoalPlan copyWithCompanion(GoalPlansCompanion data) {
+    return GoalPlan(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      planVersion: data.planVersion.present
+          ? data.planVersion.value
+          : this.planVersion,
+      calcVersion: data.calcVersion.present
+          ? data.calcVersion.value
+          : this.calcVersion,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      madeOn: data.madeOn.present ? data.madeOn.value : this.madeOn,
+      targetPaise: data.targetPaise.present
+          ? data.targetPaise.value
+          : this.targetPaise,
+      deadline: data.deadline.present ? data.deadline.value : this.deadline,
+      startSavedPaise: data.startSavedPaise.present
+          ? data.startSavedPaise.value
+          : this.startSavedPaise,
+      monthlyTargetPaise: data.monthlyTargetPaise.present
+          ? data.monthlyTargetPaise.value
+          : this.monthlyTargetPaise,
+      feasibility: data.feasibility.present
+          ? data.feasibility.value
+          : this.feasibility,
+      assumptions: data.assumptions.present
+          ? data.assumptions.value
+          : this.assumptions,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalPlan(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('goalId: $goalId, ')
+          ..write('planVersion: $planVersion, ')
+          ..write('calcVersion: $calcVersion, ')
+          ..write('reason: $reason, ')
+          ..write('madeOn: $madeOn, ')
+          ..write('targetPaise: $targetPaise, ')
+          ..write('deadline: $deadline, ')
+          ..write('startSavedPaise: $startSavedPaise, ')
+          ..write('monthlyTargetPaise: $monthlyTargetPaise, ')
+          ..write('feasibility: $feasibility, ')
+          ..write('assumptions: $assumptions')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    version,
+    goalId,
+    planVersion,
+    calcVersion,
+    reason,
+    madeOn,
+    targetPaise,
+    deadline,
+    startSavedPaise,
+    monthlyTargetPaise,
+    feasibility,
+    assumptions,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalPlan &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.goalId == this.goalId &&
+          other.planVersion == this.planVersion &&
+          other.calcVersion == this.calcVersion &&
+          other.reason == this.reason &&
+          other.madeOn == this.madeOn &&
+          other.targetPaise == this.targetPaise &&
+          other.deadline == this.deadline &&
+          other.startSavedPaise == this.startSavedPaise &&
+          other.monthlyTargetPaise == this.monthlyTargetPaise &&
+          other.feasibility == this.feasibility &&
+          other.assumptions == this.assumptions);
+}
+
+class GoalPlansCompanion extends UpdateCompanion<GoalPlan> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> version;
+  final Value<String> goalId;
+  final Value<int> planVersion;
+  final Value<int> calcVersion;
+  final Value<PlanReason> reason;
+  final Value<LocalDate> madeOn;
+  final Value<int> targetPaise;
+  final Value<LocalDate> deadline;
+  final Value<int> startSavedPaise;
+  final Value<int> monthlyTargetPaise;
+  final Value<Feasibility> feasibility;
+  final Value<Map<String, Object?>> assumptions;
+  final Value<int> rowid;
+  const GoalPlansCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.planVersion = const Value.absent(),
+    this.calcVersion = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.madeOn = const Value.absent(),
+    this.targetPaise = const Value.absent(),
+    this.deadline = const Value.absent(),
+    this.startSavedPaise = const Value.absent(),
+    this.monthlyTargetPaise = const Value.absent(),
+    this.feasibility = const Value.absent(),
+    this.assumptions = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalPlansCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.version = const Value.absent(),
+    required String goalId,
+    required int planVersion,
+    required int calcVersion,
+    required PlanReason reason,
+    required LocalDate madeOn,
+    required int targetPaise,
+    required LocalDate deadline,
+    required int startSavedPaise,
+    required int monthlyTargetPaise,
+    required Feasibility feasibility,
+    required Map<String, Object?> assumptions,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       goalId = Value(goalId),
+       planVersion = Value(planVersion),
+       calcVersion = Value(calcVersion),
+       reason = Value(reason),
+       madeOn = Value(madeOn),
+       targetPaise = Value(targetPaise),
+       deadline = Value(deadline),
+       startSavedPaise = Value(startSavedPaise),
+       monthlyTargetPaise = Value(monthlyTargetPaise),
+       feasibility = Value(feasibility),
+       assumptions = Value(assumptions);
+  static Insertable<GoalPlan> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? version,
+    Expression<String>? goalId,
+    Expression<int>? planVersion,
+    Expression<int>? calcVersion,
+    Expression<String>? reason,
+    Expression<String>? madeOn,
+    Expression<int>? targetPaise,
+    Expression<String>? deadline,
+    Expression<int>? startSavedPaise,
+    Expression<int>? monthlyTargetPaise,
+    Expression<String>? feasibility,
+    Expression<String>? assumptions,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (goalId != null) 'goal_id': goalId,
+      if (planVersion != null) 'plan_version': planVersion,
+      if (calcVersion != null) 'calc_version': calcVersion,
+      if (reason != null) 'reason': reason,
+      if (madeOn != null) 'made_on': madeOn,
+      if (targetPaise != null) 'target_paise': targetPaise,
+      if (deadline != null) 'deadline': deadline,
+      if (startSavedPaise != null) 'start_saved_paise': startSavedPaise,
+      if (monthlyTargetPaise != null)
+        'monthly_target_paise': monthlyTargetPaise,
+      if (feasibility != null) 'feasibility': feasibility,
+      if (assumptions != null) 'assumptions': assumptions,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalPlansCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? version,
+    Value<String>? goalId,
+    Value<int>? planVersion,
+    Value<int>? calcVersion,
+    Value<PlanReason>? reason,
+    Value<LocalDate>? madeOn,
+    Value<int>? targetPaise,
+    Value<LocalDate>? deadline,
+    Value<int>? startSavedPaise,
+    Value<int>? monthlyTargetPaise,
+    Value<Feasibility>? feasibility,
+    Value<Map<String, Object?>>? assumptions,
+    Value<int>? rowid,
+  }) {
+    return GoalPlansCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      goalId: goalId ?? this.goalId,
+      planVersion: planVersion ?? this.planVersion,
+      calcVersion: calcVersion ?? this.calcVersion,
+      reason: reason ?? this.reason,
+      madeOn: madeOn ?? this.madeOn,
+      targetPaise: targetPaise ?? this.targetPaise,
+      deadline: deadline ?? this.deadline,
+      startSavedPaise: startSavedPaise ?? this.startSavedPaise,
+      monthlyTargetPaise: monthlyTargetPaise ?? this.monthlyTargetPaise,
+      feasibility: feasibility ?? this.feasibility,
+      assumptions: assumptions ?? this.assumptions,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (planVersion.present) {
+      map['plan_version'] = Variable<int>(planVersion.value);
+    }
+    if (calcVersion.present) {
+      map['calc_version'] = Variable<int>(calcVersion.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(
+        $GoalPlansTable.$converterreason.toSql(reason.value),
+      );
+    }
+    if (madeOn.present) {
+      map['made_on'] = Variable<String>(
+        $GoalPlansTable.$convertermadeOn.toSql(madeOn.value),
+      );
+    }
+    if (targetPaise.present) {
+      map['target_paise'] = Variable<int>(targetPaise.value);
+    }
+    if (deadline.present) {
+      map['deadline'] = Variable<String>(
+        $GoalPlansTable.$converterdeadline.toSql(deadline.value),
+      );
+    }
+    if (startSavedPaise.present) {
+      map['start_saved_paise'] = Variable<int>(startSavedPaise.value);
+    }
+    if (monthlyTargetPaise.present) {
+      map['monthly_target_paise'] = Variable<int>(monthlyTargetPaise.value);
+    }
+    if (feasibility.present) {
+      map['feasibility'] = Variable<String>(
+        $GoalPlansTable.$converterfeasibility.toSql(feasibility.value),
+      );
+    }
+    if (assumptions.present) {
+      map['assumptions'] = Variable<String>(
+        $GoalPlansTable.$converterassumptions.toSql(assumptions.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalPlansCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('goalId: $goalId, ')
+          ..write('planVersion: $planVersion, ')
+          ..write('calcVersion: $calcVersion, ')
+          ..write('reason: $reason, ')
+          ..write('madeOn: $madeOn, ')
+          ..write('targetPaise: $targetPaise, ')
+          ..write('deadline: $deadline, ')
+          ..write('startSavedPaise: $startSavedPaise, ')
+          ..write('monthlyTargetPaise: $monthlyTargetPaise, ')
+          ..write('feasibility: $feasibility, ')
+          ..write('assumptions: $assumptions, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GoalAdviceStatesTable extends GoalAdviceStates
+    with TableInfo<$GoalAdviceStatesTable, GoalAdviceState> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoalAdviceStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _adviceKeyMeta = const VerificationMeta(
+    'adviceKey',
+  );
+  @override
+  late final GeneratedColumn<String> adviceKey = GeneratedColumn<String>(
+    'advice_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AdviceState, String> state =
+      GeneratedColumn<String>(
+        'state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AdviceState>($GoalAdviceStatesTable.$converterstate);
+  static const VerificationMeta _untilMeta = const VerificationMeta('until');
+  @override
+  late final GeneratedColumn<DateTime> until = GeneratedColumn<DateTime>(
+    'until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    version,
+    adviceKey,
+    state,
+    until,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_advice_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalAdviceState> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('advice_key')) {
+      context.handle(
+        _adviceKeyMeta,
+        adviceKey.isAcceptableOrUnknown(data['advice_key']!, _adviceKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_adviceKeyMeta);
+    }
+    if (data.containsKey('until')) {
+      context.handle(
+        _untilMeta,
+        until.isAcceptableOrUnknown(data['until']!, _untilMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GoalAdviceState map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalAdviceState(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      adviceKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}advice_key'],
+      )!,
+      state: $GoalAdviceStatesTable.$converterstate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}state'],
+        )!,
+      ),
+      until: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}until'],
+      ),
+    );
+  }
+
+  @override
+  $GoalAdviceStatesTable createAlias(String alias) {
+    return $GoalAdviceStatesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<AdviceState, String> $converterstate =
+      const WireEnumConverter(AdviceState.values);
+}
+
+class GoalAdviceState extends DataClass implements Insertable<GoalAdviceState> {
+  /// UUID v7, created with `newId()`.
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Starts at 1 and goes up by one on every change. AI proposals record the
+  /// versions they were based on, so a proposal made against an older version
+  /// is marked stale instead of being applied.
+  final int version;
+  final String adviceKey;
+  final AdviceState state;
+
+  /// Snoozed advice shows again after this.
+  final DateTime? until;
+  const GoalAdviceState({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.version,
+    required this.adviceKey,
+    required this.state,
+    this.until,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['version'] = Variable<int>(version);
+    map['advice_key'] = Variable<String>(adviceKey);
+    {
+      map['state'] = Variable<String>(
+        $GoalAdviceStatesTable.$converterstate.toSql(state),
+      );
+    }
+    if (!nullToAbsent || until != null) {
+      map['until'] = Variable<DateTime>(until);
+    }
+    return map;
+  }
+
+  GoalAdviceStatesCompanion toCompanion(bool nullToAbsent) {
+    return GoalAdviceStatesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(version),
+      adviceKey: Value(adviceKey),
+      state: Value(state),
+      until: until == null && nullToAbsent
+          ? const Value.absent()
+          : Value(until),
+    );
+  }
+
+  factory GoalAdviceState.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalAdviceState(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      adviceKey: serializer.fromJson<String>(json['adviceKey']),
+      state: serializer.fromJson<AdviceState>(json['state']),
+      until: serializer.fromJson<DateTime?>(json['until']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'version': serializer.toJson<int>(version),
+      'adviceKey': serializer.toJson<String>(adviceKey),
+      'state': serializer.toJson<AdviceState>(state),
+      'until': serializer.toJson<DateTime?>(until),
+    };
+  }
+
+  GoalAdviceState copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? version,
+    String? adviceKey,
+    AdviceState? state,
+    Value<DateTime?> until = const Value.absent(),
+  }) => GoalAdviceState(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    version: version ?? this.version,
+    adviceKey: adviceKey ?? this.adviceKey,
+    state: state ?? this.state,
+    until: until.present ? until.value : this.until,
+  );
+  GoalAdviceState copyWithCompanion(GoalAdviceStatesCompanion data) {
+    return GoalAdviceState(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      version: data.version.present ? data.version.value : this.version,
+      adviceKey: data.adviceKey.present ? data.adviceKey.value : this.adviceKey,
+      state: data.state.present ? data.state.value : this.state,
+      until: data.until.present ? data.until.value : this.until,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalAdviceState(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('adviceKey: $adviceKey, ')
+          ..write('state: $state, ')
+          ..write('until: $until')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, version, adviceKey, state, until);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalAdviceState &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.version == this.version &&
+          other.adviceKey == this.adviceKey &&
+          other.state == this.state &&
+          other.until == this.until);
+}
+
+class GoalAdviceStatesCompanion extends UpdateCompanion<GoalAdviceState> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> version;
+  final Value<String> adviceKey;
+  final Value<AdviceState> state;
+  final Value<DateTime?> until;
+  final Value<int> rowid;
+  const GoalAdviceStatesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.adviceKey = const Value.absent(),
+    this.state = const Value.absent(),
+    this.until = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalAdviceStatesCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.version = const Value.absent(),
+    required String adviceKey,
+    required AdviceState state,
+    this.until = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       adviceKey = Value(adviceKey),
+       state = Value(state);
+  static Insertable<GoalAdviceState> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? version,
+    Expression<String>? adviceKey,
+    Expression<String>? state,
+    Expression<DateTime>? until,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (version != null) 'version': version,
+      if (adviceKey != null) 'advice_key': adviceKey,
+      if (state != null) 'state': state,
+      if (until != null) 'until': until,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalAdviceStatesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? version,
+    Value<String>? adviceKey,
+    Value<AdviceState>? state,
+    Value<DateTime?>? until,
+    Value<int>? rowid,
+  }) {
+    return GoalAdviceStatesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      adviceKey: adviceKey ?? this.adviceKey,
+      state: state ?? this.state,
+      until: until ?? this.until,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (adviceKey.present) {
+      map['advice_key'] = Variable<String>(adviceKey.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(
+        $GoalAdviceStatesTable.$converterstate.toSql(state.value),
+      );
+    }
+    if (until.present) {
+      map['until'] = Variable<DateTime>(until.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalAdviceStatesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('version: $version, ')
+          ..write('adviceKey: $adviceKey, ')
+          ..write('state: $state, ')
+          ..write('until: $until, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12764,6 +14893,12 @@ abstract class _$FinanceDatabase extends GeneratedDatabase {
   late final $TrainingLabelsTable trainingLabels = $TrainingLabelsTable(this);
   late final $BudgetsTable budgets = $BudgetsTable(this);
   late final $GoalsTable goals = $GoalsTable(this);
+  late final $GoalContributionsTable goalContributions =
+      $GoalContributionsTable(this);
+  late final $GoalPlansTable goalPlans = $GoalPlansTable(this);
+  late final $GoalAdviceStatesTable goalAdviceStates = $GoalAdviceStatesTable(
+    this,
+  );
   late final $RecurringSeriesTable recurringSeries = $RecurringSeriesTable(
     this,
   );
@@ -12809,6 +14944,9 @@ abstract class _$FinanceDatabase extends GeneratedDatabase {
     trainingLabels,
     budgets,
     goals,
+    goalContributions,
+    goalPlans,
+    goalAdviceStates,
     recurringSeries,
     insights,
     proposals,
@@ -12836,6 +14974,8 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<String?> occupation,
       Value<String?> incomeBracket,
       Value<int?> monthlyNetIncomePaise,
+      Value<int> goalReservePaise,
+      Value<int> otherCommitmentsPaise,
       Value<int> rowid,
     });
 typedef $$UserProfilesTableUpdateCompanionBuilder =
@@ -12848,6 +14988,8 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<String?> occupation,
       Value<String?> incomeBracket,
       Value<int?> monthlyNetIncomePaise,
+      Value<int> goalReservePaise,
+      Value<int> otherCommitmentsPaise,
       Value<int> rowid,
     });
 
@@ -12897,6 +15039,16 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<int> get monthlyNetIncomePaise => $composableBuilder(
     column: $table.monthlyNetIncomePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get goalReservePaise => $composableBuilder(
+    column: $table.goalReservePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get otherCommitmentsPaise => $composableBuilder(
+    column: $table.otherCommitmentsPaise,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -12949,6 +15101,16 @@ class $$UserProfilesTableOrderingComposer
     column: $table.monthlyNetIncomePaise,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get goalReservePaise => $composableBuilder(
+    column: $table.goalReservePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get otherCommitmentsPaise => $composableBuilder(
+    column: $table.otherCommitmentsPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserProfilesTableAnnotationComposer
@@ -12987,6 +15149,16 @@ class $$UserProfilesTableAnnotationComposer
 
   GeneratedColumn<int> get monthlyNetIncomePaise => $composableBuilder(
     column: $table.monthlyNetIncomePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get goalReservePaise => $composableBuilder(
+    column: $table.goalReservePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get otherCommitmentsPaise => $composableBuilder(
+    column: $table.otherCommitmentsPaise,
     builder: (column) => column,
   );
 }
@@ -13032,6 +15204,8 @@ class $$UserProfilesTableTableManager
                 Value<String?> occupation = const Value.absent(),
                 Value<String?> incomeBracket = const Value.absent(),
                 Value<int?> monthlyNetIncomePaise = const Value.absent(),
+                Value<int> goalReservePaise = const Value.absent(),
+                Value<int> otherCommitmentsPaise = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProfilesCompanion(
                 id: id,
@@ -13042,6 +15216,8 @@ class $$UserProfilesTableTableManager
                 occupation: occupation,
                 incomeBracket: incomeBracket,
                 monthlyNetIncomePaise: monthlyNetIncomePaise,
+                goalReservePaise: goalReservePaise,
+                otherCommitmentsPaise: otherCommitmentsPaise,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -13054,6 +15230,8 @@ class $$UserProfilesTableTableManager
                 Value<String?> occupation = const Value.absent(),
                 Value<String?> incomeBracket = const Value.absent(),
                 Value<int?> monthlyNetIncomePaise = const Value.absent(),
+                Value<int> goalReservePaise = const Value.absent(),
+                Value<int> otherCommitmentsPaise = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProfilesCompanion.insert(
                 id: id,
@@ -13064,6 +15242,8 @@ class $$UserProfilesTableTableManager
                 occupation: occupation,
                 incomeBracket: incomeBracket,
                 monthlyNetIncomePaise: monthlyNetIncomePaise,
+                goalReservePaise: goalReservePaise,
+                otherCommitmentsPaise: otherCommitmentsPaise,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -19503,6 +21683,9 @@ typedef $$GoalsTableCreateCompanionBuilder = GoalsCompanion Function({
   required LocalDate deadline,
   Value<Map<String, Object?>?> fundingRule,
   required GoalStatus status,
+  Value<int> priority,
+  Value<GoalKind> kind,
+  Value<String?> note,
   Value<int> rowid,
 });
 typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
@@ -19516,8 +21699,55 @@ typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
   Value<LocalDate> deadline,
   Value<Map<String, Object?>?> fundingRule,
   Value<GoalStatus> status,
+  Value<int> priority,
+  Value<GoalKind> kind,
+  Value<String?> note,
   Value<int> rowid,
 });
+
+final class $$GoalsTableReferences
+    extends BaseReferences<_$FinanceDatabase, $GoalsTable, Goal> {
+  $$GoalsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$GoalContributionsTable, List<GoalContribution>>
+  _goalContributionsRefsTable(_$FinanceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.goalContributions,
+        aliasName: 'goals__id__goal_contributions__goal_id',
+      );
+
+  $$GoalContributionsTableProcessedTableManager get goalContributionsRefs {
+    final manager = $$GoalContributionsTableTableManager(
+      $_db,
+      $_db.goalContributions,
+    ).filter((f) => f.goalId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _goalContributionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GoalPlansTable, List<GoalPlan>>
+  _goalPlansRefsTable(_$FinanceDatabase db) => MultiTypedResultKey.fromTable(
+    db.goalPlans,
+    aliasName: 'goals__id__goal_plans__goal_id',
+  );
+
+  $$GoalPlansTableProcessedTableManager get goalPlansRefs {
+    final manager = $$GoalPlansTableTableManager(
+      $_db,
+      $_db.goalPlans,
+    ).filter((f) => f.goalId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_goalPlansRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$GoalsTableFilterComposer
     extends Composer<_$FinanceDatabase, $GoalsTable> {
@@ -19584,6 +21814,72 @@ class $$GoalsTableFilterComposer
         column: $table.status,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<GoalKind, GoalKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> goalContributionsRefs(
+    Expression<bool> Function($$GoalContributionsTableFilterComposer f) f,
+  ) {
+    final $$GoalContributionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goalContributions,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalContributionsTableFilterComposer(
+            $db: $db,
+            $table: $db.goalContributions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> goalPlansRefs(
+    Expression<bool> Function($$GoalPlansTableFilterComposer f) f,
+  ) {
+    final $$GoalPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goalPlans,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.goalPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GoalsTableOrderingComposer
@@ -19644,6 +21940,21 @@ class $$GoalsTableOrderingComposer
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$GoalsTableAnnotationComposer
@@ -19691,6 +22002,66 @@ class $$GoalsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<GoalStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GoalKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  Expression<T> goalContributionsRefs<T extends Object>(
+    Expression<T> Function($$GoalContributionsTableAnnotationComposer a) f,
+  ) {
+    final $$GoalContributionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.goalContributions,
+          getReferencedColumn: (t) => t.goalId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GoalContributionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.goalContributions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> goalPlansRefs<T extends Object>(
+    Expression<T> Function($$GoalPlansTableAnnotationComposer a) f,
+  ) {
+    final $$GoalPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.goalPlans,
+      getReferencedColumn: (t) => t.goalId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goalPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GoalsTableTableManager
@@ -19704,9 +22075,12 @@ class $$GoalsTableTableManager
           $$GoalsTableAnnotationComposer,
           $$GoalsTableCreateCompanionBuilder,
           $$GoalsTableUpdateCompanionBuilder,
-          (Goal, BaseReferences<_$FinanceDatabase, $GoalsTable, Goal>),
+          (Goal, $$GoalsTableReferences),
           Goal,
-          PrefetchHooks Function()
+          PrefetchHooks Function({
+            bool goalContributionsRefs,
+            bool goalPlansRefs,
+          })
         > {
   $$GoalsTableTableManager(_$FinanceDatabase db, $GoalsTable table)
     : super(
@@ -19731,6 +22105,9 @@ class $$GoalsTableTableManager
                 Value<LocalDate> deadline = const Value.absent(),
                 Value<Map<String, Object?>?> fundingRule = const Value.absent(),
                 Value<GoalStatus> status = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<GoalKind> kind = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GoalsCompanion(
                 id: id,
@@ -19743,6 +22120,9 @@ class $$GoalsTableTableManager
                 deadline: deadline,
                 fundingRule: fundingRule,
                 status: status,
+                priority: priority,
+                kind: kind,
+                note: note,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19757,6 +22137,9 @@ class $$GoalsTableTableManager
                 required LocalDate deadline,
                 Value<Map<String, Object?>?> fundingRule = const Value.absent(),
                 required GoalStatus status,
+                Value<int> priority = const Value.absent(),
+                Value<GoalKind> kind = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GoalsCompanion.insert(
                 id: id,
@@ -19769,21 +22152,72 @@ class $$GoalsTableTableManager
                 deadline: deadline,
                 fundingRule: fundingRule,
                 status: status,
+                priority: priority,
+                kind: kind,
+                note: note,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$GoalsTable, Goal>(table),
-                  BaseReferences<_$FinanceDatabase, $GoalsTable, Goal>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$GoalsTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({goalContributionsRefs = false, goalPlansRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (goalContributionsRefs) db.goalContributions,
+                    if (goalPlansRefs) db.goalPlans,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (goalContributionsRefs)
+                        await $_getPrefetchedData<
+                          Goal,
+                          $GoalsTable,
+                          GoalContribution
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GoalsTableReferences
+                              ._goalContributionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GoalsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).goalContributionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.goalId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (goalPlansRefs)
+                        await $_getPrefetchedData<Goal, $GoalsTable, GoalPlan>(
+                          currentTable: table,
+                          referencedTable: $$GoalsTableReferences
+                              ._goalPlansRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GoalsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).goalPlansRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.goalId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -19798,8 +22232,1183 @@ typedef $$GoalsTableProcessedTableManager =
       $$GoalsTableAnnotationComposer,
       $$GoalsTableCreateCompanionBuilder,
       $$GoalsTableUpdateCompanionBuilder,
-      (Goal, BaseReferences<_$FinanceDatabase, $GoalsTable, Goal>),
+      (Goal, $$GoalsTableReferences),
       Goal,
+      PrefetchHooks Function({bool goalContributionsRefs, bool goalPlansRefs})
+    >;
+typedef $$GoalContributionsTableCreateCompanionBuilder =
+    GoalContributionsCompanion Function({
+      required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> version,
+      required String goalId,
+      required LocalDate date,
+      required int amountPaise,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+typedef $$GoalContributionsTableUpdateCompanionBuilder =
+    GoalContributionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> version,
+      Value<String> goalId,
+      Value<LocalDate> date,
+      Value<int> amountPaise,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+
+final class $$GoalContributionsTableReferences
+    extends
+        BaseReferences<
+          _$FinanceDatabase,
+          $GoalContributionsTable,
+          GoalContribution
+        > {
+  $$GoalContributionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GoalsTable _goalIdTable(_$FinanceDatabase db) =>
+      db.goals.createAlias('goal_contributions__goal_id__goals__id');
+
+  $$GoalsTableProcessedTableManager get goalId {
+    final $_column = $_itemColumn<String>('goal_id')!;
+
+    final manager = $$GoalsTableTableManager(
+      $_db,
+      $_db.goals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_goalIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GoalContributionsTableFilterComposer
+    extends Composer<_$FinanceDatabase, $GoalContributionsTable> {
+  $$GoalContributionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GoalsTableFilterComposer get goalId {
+    final $$GoalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableFilterComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalContributionsTableOrderingComposer
+    extends Composer<_$FinanceDatabase, $GoalContributionsTable> {
+  $$GoalContributionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GoalsTableOrderingComposer get goalId {
+    final $$GoalsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableOrderingComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalContributionsTableAnnotationComposer
+    extends Composer<_$FinanceDatabase, $GoalContributionsTable> {
+  $$GoalContributionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  $$GoalsTableAnnotationComposer get goalId {
+    final $$GoalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalContributionsTableTableManager
+    extends
+        RootTableManager<
+          _$FinanceDatabase,
+          $GoalContributionsTable,
+          GoalContribution,
+          $$GoalContributionsTableFilterComposer,
+          $$GoalContributionsTableOrderingComposer,
+          $$GoalContributionsTableAnnotationComposer,
+          $$GoalContributionsTableCreateCompanionBuilder,
+          $$GoalContributionsTableUpdateCompanionBuilder,
+          (GoalContribution, $$GoalContributionsTableReferences),
+          GoalContribution,
+          PrefetchHooks Function({bool goalId})
+        > {
+  $$GoalContributionsTableTableManager(
+    _$FinanceDatabase db,
+    $GoalContributionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoalContributionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoalContributionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoalContributionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> goalId = const Value.absent(),
+                Value<LocalDate> date = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalContributionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                goalId: goalId,
+                date: date,
+                amountPaise: amountPaise,
+                note: note,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> version = const Value.absent(),
+                required String goalId,
+                required LocalDate date,
+                required int amountPaise,
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalContributionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                goalId: goalId,
+                date: date,
+                amountPaise: amountPaise,
+                note: note,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoalContributionsTable, GoalContribution>(table),
+                  $$GoalContributionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({goalId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (goalId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.goalId,
+                        referencedTable: $$GoalContributionsTableReferences
+                            ._goalIdTable(db),
+                        referencedColumn: $$GoalContributionsTableReferences
+                            ._goalIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GoalContributionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FinanceDatabase,
+      $GoalContributionsTable,
+      GoalContribution,
+      $$GoalContributionsTableFilterComposer,
+      $$GoalContributionsTableOrderingComposer,
+      $$GoalContributionsTableAnnotationComposer,
+      $$GoalContributionsTableCreateCompanionBuilder,
+      $$GoalContributionsTableUpdateCompanionBuilder,
+      (GoalContribution, $$GoalContributionsTableReferences),
+      GoalContribution,
+      PrefetchHooks Function({bool goalId})
+    >;
+typedef $$GoalPlansTableCreateCompanionBuilder = GoalPlansCompanion Function({
+  required String id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> version,
+  required String goalId,
+  required int planVersion,
+  required int calcVersion,
+  required PlanReason reason,
+  required LocalDate madeOn,
+  required int targetPaise,
+  required LocalDate deadline,
+  required int startSavedPaise,
+  required int monthlyTargetPaise,
+  required Feasibility feasibility,
+  required Map<String, Object?> assumptions,
+  Value<int> rowid,
+});
+typedef $$GoalPlansTableUpdateCompanionBuilder = GoalPlansCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<String> goalId,
+  Value<int> planVersion,
+  Value<int> calcVersion,
+  Value<PlanReason> reason,
+  Value<LocalDate> madeOn,
+  Value<int> targetPaise,
+  Value<LocalDate> deadline,
+  Value<int> startSavedPaise,
+  Value<int> monthlyTargetPaise,
+  Value<Feasibility> feasibility,
+  Value<Map<String, Object?>> assumptions,
+  Value<int> rowid,
+});
+
+final class $$GoalPlansTableReferences
+    extends BaseReferences<_$FinanceDatabase, $GoalPlansTable, GoalPlan> {
+  $$GoalPlansTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $GoalsTable _goalIdTable(_$FinanceDatabase db) =>
+      db.goals.createAlias('goal_plans__goal_id__goals__id');
+
+  $$GoalsTableProcessedTableManager get goalId {
+    final $_column = $_itemColumn<String>('goal_id')!;
+
+    final manager = $$GoalsTableTableManager(
+      $_db,
+      $_db.goals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_goalIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GoalPlansTableFilterComposer
+    extends Composer<_$FinanceDatabase, $GoalPlansTable> {
+  $$GoalPlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get planVersion => $composableBuilder(
+    column: $table.planVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get calcVersion => $composableBuilder(
+    column: $table.calcVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PlanReason, PlanReason, String> get reason =>
+      $composableBuilder(
+        column: $table.reason,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get madeOn =>
+      $composableBuilder(
+        column: $table.madeOn,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get targetPaise => $composableBuilder(
+    column: $table.targetPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get deadline =>
+      $composableBuilder(
+        column: $table.deadline,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get startSavedPaise => $composableBuilder(
+    column: $table.startSavedPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get monthlyTargetPaise => $composableBuilder(
+    column: $table.monthlyTargetPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Feasibility, Feasibility, String>
+  get feasibility => $composableBuilder(
+    column: $table.feasibility,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, Object?>,
+    Map<String, Object>,
+    String
+  >
+  get assumptions => $composableBuilder(
+    column: $table.assumptions,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  $$GoalsTableFilterComposer get goalId {
+    final $$GoalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableFilterComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalPlansTableOrderingComposer
+    extends Composer<_$FinanceDatabase, $GoalPlansTable> {
+  $$GoalPlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get planVersion => $composableBuilder(
+    column: $table.planVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get calcVersion => $composableBuilder(
+    column: $table.calcVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get madeOn => $composableBuilder(
+    column: $table.madeOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetPaise => $composableBuilder(
+    column: $table.targetPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deadline => $composableBuilder(
+    column: $table.deadline,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startSavedPaise => $composableBuilder(
+    column: $table.startSavedPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get monthlyTargetPaise => $composableBuilder(
+    column: $table.monthlyTargetPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get feasibility => $composableBuilder(
+    column: $table.feasibility,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assumptions => $composableBuilder(
+    column: $table.assumptions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GoalsTableOrderingComposer get goalId {
+    final $$GoalsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableOrderingComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalPlansTableAnnotationComposer
+    extends Composer<_$FinanceDatabase, $GoalPlansTable> {
+  $$GoalPlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get planVersion => $composableBuilder(
+    column: $table.planVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get calcVersion => $composableBuilder(
+    column: $table.calcVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<PlanReason, String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get madeOn =>
+      $composableBuilder(column: $table.madeOn, builder: (column) => column);
+
+  GeneratedColumn<int> get targetPaise => $composableBuilder(
+    column: $table.targetPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get deadline =>
+      $composableBuilder(column: $table.deadline, builder: (column) => column);
+
+  GeneratedColumn<int> get startSavedPaise => $composableBuilder(
+    column: $table.startSavedPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get monthlyTargetPaise => $composableBuilder(
+    column: $table.monthlyTargetPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Feasibility, String> get feasibility =>
+      $composableBuilder(
+        column: $table.feasibility,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>, String>
+  get assumptions => $composableBuilder(
+    column: $table.assumptions,
+    builder: (column) => column,
+  );
+
+  $$GoalsTableAnnotationComposer get goalId {
+    final $$GoalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.goalId,
+      referencedTable: $db.goals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GoalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.goals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GoalPlansTableTableManager
+    extends
+        RootTableManager<
+          _$FinanceDatabase,
+          $GoalPlansTable,
+          GoalPlan,
+          $$GoalPlansTableFilterComposer,
+          $$GoalPlansTableOrderingComposer,
+          $$GoalPlansTableAnnotationComposer,
+          $$GoalPlansTableCreateCompanionBuilder,
+          $$GoalPlansTableUpdateCompanionBuilder,
+          (GoalPlan, $$GoalPlansTableReferences),
+          GoalPlan,
+          PrefetchHooks Function({bool goalId})
+        > {
+  $$GoalPlansTableTableManager(_$FinanceDatabase db, $GoalPlansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoalPlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoalPlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoalPlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> goalId = const Value.absent(),
+                Value<int> planVersion = const Value.absent(),
+                Value<int> calcVersion = const Value.absent(),
+                Value<PlanReason> reason = const Value.absent(),
+                Value<LocalDate> madeOn = const Value.absent(),
+                Value<int> targetPaise = const Value.absent(),
+                Value<LocalDate> deadline = const Value.absent(),
+                Value<int> startSavedPaise = const Value.absent(),
+                Value<int> monthlyTargetPaise = const Value.absent(),
+                Value<Feasibility> feasibility = const Value.absent(),
+                Value<Map<String, Object?>> assumptions = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalPlansCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                goalId: goalId,
+                planVersion: planVersion,
+                calcVersion: calcVersion,
+                reason: reason,
+                madeOn: madeOn,
+                targetPaise: targetPaise,
+                deadline: deadline,
+                startSavedPaise: startSavedPaise,
+                monthlyTargetPaise: monthlyTargetPaise,
+                feasibility: feasibility,
+                assumptions: assumptions,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> version = const Value.absent(),
+                required String goalId,
+                required int planVersion,
+                required int calcVersion,
+                required PlanReason reason,
+                required LocalDate madeOn,
+                required int targetPaise,
+                required LocalDate deadline,
+                required int startSavedPaise,
+                required int monthlyTargetPaise,
+                required Feasibility feasibility,
+                required Map<String, Object?> assumptions,
+                Value<int> rowid = const Value.absent(),
+              }) => GoalPlansCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                goalId: goalId,
+                planVersion: planVersion,
+                calcVersion: calcVersion,
+                reason: reason,
+                madeOn: madeOn,
+                targetPaise: targetPaise,
+                deadline: deadline,
+                startSavedPaise: startSavedPaise,
+                monthlyTargetPaise: monthlyTargetPaise,
+                feasibility: feasibility,
+                assumptions: assumptions,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoalPlansTable, GoalPlan>(table),
+                  $$GoalPlansTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({goalId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (goalId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.goalId,
+                        referencedTable: $$GoalPlansTableReferences
+                            ._goalIdTable(db),
+                        referencedColumn: $$GoalPlansTableReferences
+                            ._goalIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GoalPlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FinanceDatabase,
+      $GoalPlansTable,
+      GoalPlan,
+      $$GoalPlansTableFilterComposer,
+      $$GoalPlansTableOrderingComposer,
+      $$GoalPlansTableAnnotationComposer,
+      $$GoalPlansTableCreateCompanionBuilder,
+      $$GoalPlansTableUpdateCompanionBuilder,
+      (GoalPlan, $$GoalPlansTableReferences),
+      GoalPlan,
+      PrefetchHooks Function({bool goalId})
+    >;
+typedef $$GoalAdviceStatesTableCreateCompanionBuilder =
+    GoalAdviceStatesCompanion Function({
+      required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> version,
+      required String adviceKey,
+      required AdviceState state,
+      Value<DateTime?> until,
+      Value<int> rowid,
+    });
+typedef $$GoalAdviceStatesTableUpdateCompanionBuilder =
+    GoalAdviceStatesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> version,
+      Value<String> adviceKey,
+      Value<AdviceState> state,
+      Value<DateTime?> until,
+      Value<int> rowid,
+    });
+
+class $$GoalAdviceStatesTableFilterComposer
+    extends Composer<_$FinanceDatabase, $GoalAdviceStatesTable> {
+  $$GoalAdviceStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get adviceKey => $composableBuilder(
+    column: $table.adviceKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AdviceState, AdviceState, String> get state =>
+      $composableBuilder(
+        column: $table.state,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get until => $composableBuilder(
+    column: $table.until,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GoalAdviceStatesTableOrderingComposer
+    extends Composer<_$FinanceDatabase, $GoalAdviceStatesTable> {
+  $$GoalAdviceStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get adviceKey => $composableBuilder(
+    column: $table.adviceKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get until => $composableBuilder(
+    column: $table.until,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GoalAdviceStatesTableAnnotationComposer
+    extends Composer<_$FinanceDatabase, $GoalAdviceStatesTable> {
+  $$GoalAdviceStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get adviceKey =>
+      $composableBuilder(column: $table.adviceKey, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AdviceState, String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get until =>
+      $composableBuilder(column: $table.until, builder: (column) => column);
+}
+
+class $$GoalAdviceStatesTableTableManager
+    extends
+        RootTableManager<
+          _$FinanceDatabase,
+          $GoalAdviceStatesTable,
+          GoalAdviceState,
+          $$GoalAdviceStatesTableFilterComposer,
+          $$GoalAdviceStatesTableOrderingComposer,
+          $$GoalAdviceStatesTableAnnotationComposer,
+          $$GoalAdviceStatesTableCreateCompanionBuilder,
+          $$GoalAdviceStatesTableUpdateCompanionBuilder,
+          (
+            GoalAdviceState,
+            BaseReferences<
+              _$FinanceDatabase,
+              $GoalAdviceStatesTable,
+              GoalAdviceState
+            >,
+          ),
+          GoalAdviceState,
+          PrefetchHooks Function()
+        > {
+  $$GoalAdviceStatesTableTableManager(
+    _$FinanceDatabase db,
+    $GoalAdviceStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoalAdviceStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoalAdviceStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoalAdviceStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> adviceKey = const Value.absent(),
+                Value<AdviceState> state = const Value.absent(),
+                Value<DateTime?> until = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalAdviceStatesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                adviceKey: adviceKey,
+                state: state,
+                until: until,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> version = const Value.absent(),
+                required String adviceKey,
+                required AdviceState state,
+                Value<DateTime?> until = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalAdviceStatesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                version: version,
+                adviceKey: adviceKey,
+                state: state,
+                until: until,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoalAdviceStatesTable, GoalAdviceState>(table),
+                  BaseReferences<
+                    _$FinanceDatabase,
+                    $GoalAdviceStatesTable,
+                    GoalAdviceState
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GoalAdviceStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FinanceDatabase,
+      $GoalAdviceStatesTable,
+      GoalAdviceState,
+      $$GoalAdviceStatesTableFilterComposer,
+      $$GoalAdviceStatesTableOrderingComposer,
+      $$GoalAdviceStatesTableAnnotationComposer,
+      $$GoalAdviceStatesTableCreateCompanionBuilder,
+      $$GoalAdviceStatesTableUpdateCompanionBuilder,
+      (
+        GoalAdviceState,
+        BaseReferences<
+          _$FinanceDatabase,
+          $GoalAdviceStatesTable,
+          GoalAdviceState
+        >,
+      ),
+      GoalAdviceState,
       PrefetchHooks Function()
     >;
 typedef $$RecurringSeriesTableCreateCompanionBuilder =
@@ -21786,6 +25395,12 @@ class $FinanceDatabaseManager {
       $$BudgetsTableTableManager(_db, _db.budgets);
   $$GoalsTableTableManager get goals =>
       $$GoalsTableTableManager(_db, _db.goals);
+  $$GoalContributionsTableTableManager get goalContributions =>
+      $$GoalContributionsTableTableManager(_db, _db.goalContributions);
+  $$GoalPlansTableTableManager get goalPlans =>
+      $$GoalPlansTableTableManager(_db, _db.goalPlans);
+  $$GoalAdviceStatesTableTableManager get goalAdviceStates =>
+      $$GoalAdviceStatesTableTableManager(_db, _db.goalAdviceStates);
   $$RecurringSeriesTableTableManager get recurringSeries =>
       $$RecurringSeriesTableTableManager(_db, _db.recurringSeries);
   $$InsightsTableTableManager get insights =>

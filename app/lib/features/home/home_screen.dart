@@ -41,11 +41,13 @@ class HomeScreen extends ConsumerWidget {
           PopupMenuButton<String>(
             tooltip: 'More',
             onSelected: (v) => switch (v) {
+              'categories' => context.push('/categories'),
               'rules' => context.push('/rules'),
               'style' => context.push('/style-sheet'),
               _ => ref.read(lockControllerProvider.notifier).lockNow(),
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'categories', child: Text('Categories')),
               PopupMenuItem(value: 'rules', child: Text('Your rules')),
               PopupMenuItem(value: 'style', child: Text('Style sheet')),
               PopupMenuItem(value: 'lock', child: Text('Lock now')),

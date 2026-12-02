@@ -1,6 +1,7 @@
 import 'package:finance_app/app/data_providers.dart';
 import 'package:finance_app/app/finance_app.dart';
 import 'package:finance_app/app/providers.dart';
+import 'package:finance_app/features/goals/goal_providers.dart';
 import 'package:finance_app/features/import/pdf_text.dart';
 import 'package:finance_app/features/import/statement_file_picker.dart';
 import 'package:finance_app/features/lock/biometric_auth.dart';
@@ -33,8 +34,10 @@ ProviderContainer testContainer(
   BiometricAuth? biometric,
   StatementFilePicker? picker,
   PdfTextExtractor? pdfText,
+  DateTime? now,
 }) => ProviderContainer(
   overrides: [
+    if (now != null) goalsClockProvider.overrideWithValue(() => now),
     if (picker != null) statementFilePickerProvider.overrideWithValue(picker),
     if (pdfText != null) pdfTextExtractorProvider.overrideWithValue(pdfText),
     secretStoreProvider.overrideWithValue(store),

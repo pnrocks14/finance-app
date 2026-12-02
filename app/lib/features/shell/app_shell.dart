@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// The tabs along the bottom: the dashboard, every transaction, budgets,
-/// accounts and categories. Each tab keeps its place when you switch.
+/// accounts and goals. Each tab keeps its place when you switch.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
 
@@ -37,9 +37,9 @@ class AppShell extends StatelessWidget {
           label: 'Accounts',
         ),
         NavigationDestination(
-          icon: Icon(Icons.category_outlined),
-          selectedIcon: Icon(Icons.category_rounded),
-          label: 'Categories',
+          icon: Icon(Icons.flag_outlined),
+          selectedIcon: Icon(Icons.flag_rounded),
+          label: 'Goals',
         ),
       ],
     ),

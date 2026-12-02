@@ -169,7 +169,11 @@ void main() {
 
   testWidgets('add a category and give it a budget', (tester) async {
     await _open(tester);
-    await _tab(tester, 'Categories');
+    await _tab(tester, 'Home');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Categories'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Pets');
