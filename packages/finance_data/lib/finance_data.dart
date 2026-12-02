@@ -10,6 +10,7 @@ export 'src/import/app_statement_importer.dart';
 export 'src/import/statement_importer.dart';
 export 'src/repositories/accounts_repository.dart';
 export 'src/repositories/budgets_repository.dart';
+export 'src/repositories/goals_repository.dart';
 export 'src/repositories/manual_entries.dart';
 export 'src/repositories/transactions_repository.dart';
 export 'src/security/pin_lock.dart';

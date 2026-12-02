@@ -21,6 +21,9 @@ part 'database.g.dart';
     TrainingLabels,
     Budgets,
     Goals,
+    GoalContributions,
+    GoalPlans,
+    GoalAdviceStates,
     RecurringSeries,
     Insights,
     Proposals,
@@ -36,7 +39,7 @@ class FinanceDatabase extends _$FinanceDatabase {
   /// `dart run drift_dev make-migrations` (from packages/finance_data) to
   /// snapshot the schema and generate a migration test.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +55,16 @@ class FinanceDatabase extends _$FinanceDatabase {
       }
       if (from < 3 && to >= 3) {
         await m.addColumn(accounts, accounts.openingBalancePaise);
+      }
+      if (from < 4 && to >= 4) {
+        await m.addColumn(goals, goals.priority);
+        await m.addColumn(goals, goals.kind);
+        await m.addColumn(goals, goals.note);
+        await m.addColumn(userProfiles, userProfiles.goalReservePaise);
+        await m.addColumn(userProfiles, userProfiles.otherCommitmentsPaise);
+        await m.create(goalContributions);
+        await m.create(goalPlans);
+        await m.create(goalAdviceStates);
       }
     },
     beforeOpen: (details) async {

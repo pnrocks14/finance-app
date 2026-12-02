@@ -340,3 +340,69 @@ enum FlowReason implements WireEnum {
   @override
   final String wire;
 }
+
+/// What a goal is for. Only changes the icon and wording.
+enum GoalKind implements WireEnum {
+  purchase('purchase'),
+  emergency('emergency'),
+  travel('travel'),
+  education('education'),
+  home('home'),
+  other('other');
+
+  const GoalKind(this.wire);
+  @override
+  final String wire;
+}
+
+/// Whether a goal fits the money you have room to save each month.
+enum Feasibility implements WireEnum {
+  /// The room you have meets or beats what the goal needs.
+  achievable('achievable'),
+
+  /// A small shortfall: a later date, a smaller amount or a trimmed budget
+  /// closes it.
+  needsAdjustment('needs_adjustment'),
+
+  /// The plan needs a big change.
+  unrealistic('unrealistic'),
+
+  /// Already fully set aside.
+  reached('reached'),
+
+  /// The date has passed and the goal isn't reached.
+  pastDue('past_due'),
+
+  /// Not enough records to tell; income is unknown.
+  needsInfo('needs_info'),
+
+  /// Paused or archived goals aren't planned.
+  notPlanned('not_planned');
+
+  const Feasibility(this.wire);
+  @override
+  final String wire;
+}
+
+/// Why a new version of a goal's plan was saved.
+enum PlanReason implements WireEnum {
+  created('created'),
+  edited('edited'),
+  whatIfApplied('what_if_applied'),
+  recalculated('recalculated'),
+  resumed('resumed');
+
+  const PlanReason(this.wire);
+  @override
+  final String wire;
+}
+
+/// What you did with a piece of goal advice.
+enum AdviceState implements WireEnum {
+  dismissed('dismissed'),
+  snoozed('snoozed');
+
+  const AdviceState(this.wire);
+  @override
+  final String wire;
+}

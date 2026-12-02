@@ -38,6 +38,13 @@ class UserProfiles extends Table with RowMeta {
   TextColumn get occupation => text().nullable()();
   TextColumn get incomeBracket => text().nullable()();
   IntColumn get monthlyNetIncomePaise => integer().nullable()();
+
+  /// Kept back each month for emergencies before goals get money.
+  IntColumn get goalReservePaise => integer().withDefault(const Constant(0))();
+
+  /// Monthly commitments not in your records, e.g. an EMI from another bank.
+  IntColumn get otherCommitmentsPaise =>
+      integer().withDefault(const Constant(0))();
 }
 
 /// Bank accounts, credit cards and wallets that money moves through.
@@ -275,6 +282,62 @@ class Goals extends Table with RowMeta {
       text().map(const JsonMapConverter()).nullable()();
   TextColumn get status =>
       text().map(const WireEnumConverter(GoalStatus.values))();
+
+  /// 1 is high, 2 medium, 3 low. Higher-priority goals get room first.
+  IntColumn get priority => integer().withDefault(const Constant(2))();
+  TextColumn get kind => text()
+      .map(const WireEnumConverter(GoalKind.values))
+      .withDefault(const Constant('other'))();
+  TextColumn get note => text().nullable()();
+}
+
+/// Money set aside for a goal, or taken back (negative). A note in this app:
+/// no money moves between accounts. [Goals.savedPaise] is the sum of these.
+class GoalContributions extends Table with RowMeta {
+  TextColumn get goalId => text().references(Goals, #id)();
+  TextColumn get date => text().map(const LocalDateConverter())();
+  IntColumn get amountPaise => integer().check(amountPaise.equals(0).not())();
+  TextColumn get note => text().nullable()();
+}
+
+/// Every version of a goal's plan, never overwritten: what it asked for each
+/// month, why it was made and what it assumed.
+class GoalPlans extends Table with RowMeta {
+  TextColumn get goalId => text().references(Goals, #id)();
+
+  /// 1, 2, 3… per goal.
+  IntColumn get planVersion => integer()();
+
+  /// The goal maths version that made it (`goalCalculationVersion`).
+  IntColumn get calcVersion => integer()();
+  TextColumn get reason =>
+      text().map(const WireEnumConverter(PlanReason.values))();
+  TextColumn get madeOn => text().map(const LocalDateConverter())();
+  IntColumn get targetPaise => integer()();
+  TextColumn get deadline => text().map(const LocalDateConverter())();
+  IntColumn get startSavedPaise => integer()();
+  IntColumn get monthlyTargetPaise => integer()();
+  TextColumn get feasibility =>
+      text().map(const WireEnumConverter(Feasibility.values))();
+
+  /// The figures the plan was based on: income, spending, room, months
+  /// looked at, records up to. Numbers only, no transactions.
+  TextColumn get assumptions => text().map(const JsonMapConverter())();
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {goalId, planVersion},
+  ];
+}
+
+/// Goal advice you dismissed or snoozed, by its key.
+class GoalAdviceStates extends Table with RowMeta {
+  TextColumn get adviceKey => text().unique()();
+  TextColumn get state =>
+      text().map(const WireEnumConverter(AdviceState.values))();
+
+  /// Snoozed advice shows again after this.
+  DateTimeColumn get until => dateTime().nullable()();
 }
 
 /// Detected subscriptions and other repeating charges.
