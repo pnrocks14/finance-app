@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../common/format.dart';
 import '../../common/widgets.dart';
+import '../sms/sms_reader.dart';
 import '../transactions/transactions_screen.dart' show displayName;
 import 'inbox_providers.dart';
 import 'sms_paste_sheet.dart';
@@ -71,6 +72,7 @@ class _Inbox extends ConsumerWidget {
         Space.xl,
       ),
       children: [
+        const _SmsRow(),
         if (view.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: Space.xl),
@@ -395,6 +397,50 @@ class _BatchRow extends ConsumerWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text('$n ${n == 1 ? 'row' : 'rows'} moved to Skipped.'),
+      ),
+    );
+  }
+}
+
+/// Whether bank SMS are being read, and the way in to turn it on.
+class _SmsRow extends ConsumerWidget {
+  const _SmsRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(smsReadingProvider);
+    final theme = Theme.of(context).textTheme;
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s),
+      child: AppCard(
+        soft: true,
+        onTap: () => context.push('/sms'),
+        child: Row(
+          children: [
+            Icon(
+              s.working ? Icons.mark_chat_read_outlined : Icons.sms_outlined,
+              color: s.on && !s.allowed ? c.caution : c.primary,
+            ),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Text(
+                s.working
+                    ? (s.busy
+                          ? 'Checking your bank SMS…'
+                          : 'Reading your bank SMS')
+                    : s.on
+                    ? 'SMS access is off in Android'
+                    : 'Add payments from bank SMS automatically',
+                style: theme.bodyLarge,
+              ),
+            ),
+            Text(
+              s.working ? 'Manage' : 'Set up',
+              style: theme.labelLarge?.copyWith(color: c.primary),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -5,6 +5,8 @@ import 'package:finance_app/features/goals/goal_providers.dart';
 import 'package:finance_app/features/import/pdf_text.dart';
 import 'package:finance_app/features/import/statement_file_picker.dart';
 import 'package:finance_app/features/lock/biometric_auth.dart';
+import 'package:finance_app/features/sms/sms_reader.dart';
+import 'package:finance_core/finance_core.dart';
 import 'package:finance_data/finance_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,14 +31,41 @@ class FakeBiometric implements BiometricAuth {
   }
 }
 
+/// The phone's SMS inbox, with what Android would answer.
+class FakeSmsSource implements SmsSource {
+  FakeSmsSource({this.messages = const [], this.allows = true});
+
+  final List<SmsMessage> messages;
+  final bool allows;
+  bool allowed = false;
+  final reads = <DateTime>[];
+
+  @override
+  Future<bool> hasPermission() async => allowed;
+
+  @override
+  Future<bool> requestPermission() async => allowed = allows;
+
+  @override
+  Future<List<SmsMessage>> readBankMessages(DateTime since) async {
+    reads.add(since);
+    return [
+      for (final m in messages)
+        if (m.receivedAt.isAfter(since)) m,
+    ];
+  }
+}
+
 ProviderContainer testContainer(
   MemorySecretStore store, {
   BiometricAuth? biometric,
   StatementFilePicker? picker,
   PdfTextExtractor? pdfText,
   DateTime? now,
+  SmsSource? sms,
 }) => ProviderContainer(
   overrides: [
+    smsSourceProvider.overrideWithValue(sms ?? FakeSmsSource()),
     if (now != null) goalsClockProvider.overrideWithValue(() => now),
     if (picker != null) statementFilePickerProvider.overrideWithValue(picker),
     if (pdfText != null) pdfTextExtractorProvider.overrideWithValue(pdfText),

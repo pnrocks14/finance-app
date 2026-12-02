@@ -1,7 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Fingerprint or face unlock for the app lock. SMS permissions are
-         added in phase 5, each behind a screen that explains why. -->
+    <!-- Fingerprint or face unlock for the app lock. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- Phase 5: read bank transaction messages, only after you turn it on
+         from a screen that explains why. Only messages from bank sender ids
+         are read; RECEIVE_SMS and SEND_SMS are not requested. -->
+    <uses-permission android:name="android.permission.READ_SMS"/>
 
     <application
         android:label="Finance"

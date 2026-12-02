@@ -198,4 +198,39 @@ void main() {
     expect(await records.addSms(teaSms, accountId: bank), isNull);
     expect(await records.previewSms('Your OTP is 123456'), isNull);
   });
+
+  test('reading the SMS inbox joins, adds and skips the rest', () async {
+    await import([swiggy, salary, blinkit]);
+    final at = DateTime.utc(2026, 10, 6, 9);
+    final messages = [
+      SmsMessage(sender: 'JD-KOTAKB-S', body: swiggySms, receivedAt: at),
+      SmsMessage(sender: 'JD-KOTAKB-S', body: teaSms, receivedAt: at),
+      SmsMessage(
+        sender: 'JD-KOTAKB-S',
+        body: 'Your OTP for login is 482611. Do not share it.',
+        receivedAt: at,
+      ),
+      SmsMessage(
+        sender: 'VM-SHOPZZ-P',
+        body: 'Sent Rs.999 to you as cashback!',
+        receivedAt: at,
+      ),
+    ];
+    final out = await records.importSms(messages);
+    expect(out.joined, 1);
+    expect(out.added, 1);
+    expect(out.ignored, 2);
+    expect(out.toReview, 0);
+    expect(await balance(), Paise.rupees(85000 - 450 - 2000 - 20));
+    // Only the two bank transactions were stored.
+    final sms = await (db.select(
+      db.sourceRecords,
+    )..where((s) => s.kind.equals(SourceKind.sms.wire))).get();
+    expect(sms, hasLength(2));
+
+    final again = await records.importSms(messages);
+    expect(again.alreadyHere, 2);
+    expect(again.added + again.joined, 0);
+    expect(await balance(), Paise.rupees(85000 - 450 - 2000 - 20));
+  });
 }
