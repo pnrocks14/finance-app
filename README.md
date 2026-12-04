@@ -34,8 +34,9 @@ breaks wait for you before they count, imports can be undone, the app asks
 about gaps and regular payments it hasn't seen, and you can paste a bank
 SMS to add a payment (ADR 0012). Phase 5 reads bank SMS on the phone once
 you allow it: only messages from bank senders, joined to statement rows by
-UPI reference, checked each time the app opens (ADR 0013). AI arrives
-next. The plan lives in
+UPI reference, checked each time the app opens (ADR 0013). Phase 7 adds the AI helper: you add your own AI key, tap
+to ask for category suggestions after seeing exactly what is sent, and
+nothing changes until you approve each suggestion (ADR 0014). The plan lives in
 [the plan doc](https://claude.ai/code/artifact/d641d641-c3c2-44a0-8234-2bcf6671e465).
 
 ## Repository layout
@@ -143,6 +144,9 @@ output is at `app/build/app/outputs/flutter-apk/app-release.apk`.
 - Screenshots and the recent-apps preview are blocked (`FLAG_SECURE`). Cloud
   backup and device-to-device transfer are turned off.
 - Raw transaction contents and secrets are never logged.
+- AI is off until you add a key, only runs when you tap a button for it, and
+  only suggests: every change needs your approval and is written to a
+  tamper-evident log. The app asks for the INTERNET permission only for this.
 
 ## Docs
 

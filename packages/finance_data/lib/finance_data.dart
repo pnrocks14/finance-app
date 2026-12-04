@@ -2,6 +2,8 @@
 /// secure key store. Implements the storage interfaces `finance_core` defines.
 library;
 
+export 'src/ai/ai_repository.dart';
+export 'src/ai/http_transport.dart';
 export 'src/categories/category_service.dart';
 export 'src/db/connection.dart';
 export 'src/db/database.dart';

@@ -46,12 +46,14 @@ class HomeScreen extends ConsumerWidget {
             onSelected: (v) => switch (v) {
               'categories' => context.push('/categories'),
               'rules' => context.push('/rules'),
+              'ai' => context.push('/ai'),
               'style' => context.push('/style-sheet'),
               _ => ref.read(lockControllerProvider.notifier).lockNow(),
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'categories', child: Text('Categories')),
               PopupMenuItem(value: 'rules', child: Text('Your rules')),
+              PopupMenuItem(value: 'ai', child: Text('AI helper')),
               PopupMenuItem(value: 'style', child: Text('Style sheet')),
               PopupMenuItem(value: 'lock', child: Text('Lock now')),
             ],

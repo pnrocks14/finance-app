@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/accounts/accounts_screen.dart';
+import '../features/ai/ai_screen.dart';
+import '../features/ai/proposals_screen.dart';
 import '../features/budgets/budgets_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/categories/rules_screen.dart';
@@ -101,6 +103,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/import', builder: (_, _) => const ImportScreen()),
       GoRoute(path: '/inbox', builder: (_, _) => const InboxScreen()),
       GoRoute(path: '/sms', builder: (_, _) => const SmsScreen()),
+      GoRoute(path: '/ai', builder: (_, _) => const AiScreen()),
+      GoRoute(
+        path: '/ai/proposals',
+        builder: (_, _) => const ProposalsScreen(),
+      ),
       GoRoute(
         path: '/transactions',
         builder: (_, state) => TransactionsScreen(

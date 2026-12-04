@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/data_providers.dart';
 import '../../common/format.dart';
 import '../../common/widgets.dart';
+import '../ai/ai_flow.dart';
 import '../transactions/transactions_screen.dart';
 import 'category_picker.dart';
 import 'category_visuals.dart';
@@ -62,7 +63,16 @@ class _SortScreenState extends ConsumerState<SortScreen> {
     final theme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sort transactions')),
+      appBar: AppBar(
+        title: const Text('Sort transactions'),
+        actions: [
+          IconButton(
+            tooltip: 'Ask AI to suggest',
+            icon: const Icon(Icons.auto_awesome_outlined),
+            onPressed: () => suggestCategoriesWithAi(context, ref),
+          ),
+        ],
+      ),
       body: queue.when(
         skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),

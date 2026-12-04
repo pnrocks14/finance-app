@@ -5,6 +5,10 @@
          from a screen that explains why. Only messages from bank sender ids
          are read; RECEIVE_SMS and SEND_SMS are not requested. -->
     <uses-permission android:name="android.permission.READ_SMS"/>
+    <!-- Phase 7: only used when you tap an AI button, to send the question
+         you were shown to the AI provider. Nothing is sent in the
+         background. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
         android:label="Finance"
