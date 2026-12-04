@@ -1,6 +1,7 @@
 import 'package:finance_app/app/data_providers.dart';
 import 'package:finance_app/app/finance_app.dart';
 import 'package:finance_app/app/providers.dart';
+import 'package:finance_app/features/ai/ai_providers.dart';
 import 'package:finance_app/features/goals/goal_providers.dart';
 import 'package:finance_app/features/import/pdf_text.dart';
 import 'package:finance_app/features/import/statement_file_picker.dart';
@@ -63,8 +64,10 @@ ProviderContainer testContainer(
   PdfTextExtractor? pdfText,
   DateTime? now,
   SmsSource? sms,
+  AiTransport? ai,
 }) => ProviderContainer(
   overrides: [
+    if (ai != null) aiTransportProvider.overrideWithValue(ai),
     smsSourceProvider.overrideWithValue(sms ?? FakeSmsSource()),
     if (now != null) goalsClockProvider.overrideWithValue(() => now),
     if (picker != null) statementFilePickerProvider.overrideWithValue(picker),

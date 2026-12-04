@@ -208,7 +208,7 @@ change category ─▶ setCategory: manual + training label
   direction, channel), never names, amounts or narration. The on-device model
   that learns from them is phase 11.
 
-### AI gateway and consent (phase 5)
+### AI gateway and consent (phase 7, built for category suggestions)
 
 ```
 user taps "Ask AI" ─▶ build minimal, redacted context ─▶ provider adapter
@@ -230,6 +230,26 @@ user taps "Ask AI" ─▶ build minimal, redacted context ─▶ provider adapte
 - AI never gets write access. It can only create `proposals`.
 - `ai_requests` records what was sent (as a redacted summary), the token counts,
   the cost and the outcome, never the raw prompt contents.
+
+What exists now (ADR 0014):
+
+- `finance_core/ai`: `AiProvider`, `AnthropicProvider` (plain HTTPS to the
+  Messages API, JSON-schema output), `askWithKeys` (primary key, then the
+  backup on a rejected key, rate limit, outage or no connection, but not on
+  a refusal), `auditHash`, and the category ask: `buildCategoryAsk` /
+  `readCategorySuggestions`. The transport is injected, so core stays pure.
+- `finance_data`: `AiRepository` stores suggestions as proposals with the
+  version of each transaction they were made for, applies an approved one in
+  a single transaction (stale if any transaction moved or was sorted by
+  hand, expired after 14 days), and writes every step to the hash-chained
+  `audit_log`. `sendOverHttp` is the real transport.
+- Keys live in the `SecretStore` (`ai_key_primary_v1`, `ai_key_backup_v1`),
+  never in the database, and are never read back into the UI.
+- App: `/ai` (keys, test, history of what was sent), a consent sheet that
+  lists the fields before anything is sent, `/ai/proposals` (approve or
+  reject each), and an "Ask AI to suggest" button on the sort screen.
+- Only redacted payee names (4+ digit runs hidden), money in/out and
+  category names are sent. No amounts, dates, accounts, narration or SMS.
 
 ## UI
 

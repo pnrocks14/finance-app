@@ -5,6 +5,9 @@
 /// through interfaces that `finance_data` implements.
 library;
 
+export 'src/ai/ai_client.dart';
+export 'src/ai/audit_chain.dart';
+export 'src/ai/category_suggestions.dart';
 export 'src/categories/categorizer.dart';
 export 'src/categories/merchant_dictionary.dart';
 export 'src/categories/seed_categories.dart';

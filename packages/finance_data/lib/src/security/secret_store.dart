@@ -19,6 +19,8 @@ abstract final class SecretKeys {
   static const pinFailures = 'pin_failures_v1';
   static const biometricEnabled = 'biometric_enabled_v1';
   static const statementPasswords = 'statement_pdf_passwords_v1';
+  static const aiPrimaryKey = 'ai_key_primary_v1';
+  static const aiBackupKey = 'ai_key_backup_v1';
 }
 
 /// Passwords of locked statement PDFs that you chose to remember, kept in

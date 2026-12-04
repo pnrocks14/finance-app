@@ -262,6 +262,7 @@ class CategoryService {
     String transactionId,
     String categoryId, {
     bool always = true,
+    Origin origin = Origin.user,
   }) => _db.transaction(() async {
     final now = _clock().toUtc();
     final t = await (_db.select(
@@ -317,7 +318,7 @@ class CategoryService {
     if (!always) return 0;
     final rule = ruleForCorrection(input);
     if (rule == null) return 0;
-    await _upsertRule(rule.type, rule.match, categoryId, now);
+    await _upsertRule(rule.type, rule.match, categoryId, now, origin);
     return recategorize(merchantKey: t.merchantKey, vpa: t.vpa);
   });
 
@@ -325,8 +326,9 @@ class CategoryService {
     RuleType type,
     Map<String, Object?> match,
     String categoryId,
-    DateTime now,
-  ) async {
+    DateTime now, [
+    Origin origin = Origin.user,
+  ]) async {
     final existing = await (_db.select(
       _db.categoryRules,
     )..where((r) => r.type.equals(type.wire))).get();
@@ -338,7 +340,7 @@ class CategoryService {
           CategoryRulesCompanion(
             categoryId: Value(categoryId),
             enabled: const Value(true),
-            createdBy: const Value(Origin.user),
+            createdBy: Value(origin),
             version: Value(r.version + 1),
             updatedAt: Value(now),
           ),
@@ -357,7 +359,7 @@ class CategoryService {
             match: match,
             categoryId: categoryId,
             priority: const Value(userRulePriority),
-            createdBy: Origin.user,
+            createdBy: origin,
           ),
         );
   }
